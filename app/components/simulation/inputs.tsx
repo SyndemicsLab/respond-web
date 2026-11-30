@@ -25,6 +25,7 @@ import { Link } from "react-router";
 import { LoadIndicator } from "@components/ui/mock/timed-loader";
 import LinePlot, { MultiLinePlot } from "@simulation/viz/line-plot";
 // import EmailIntake from "@simulation/emailintake";
+import { addCommas } from "~/lib/utils";
 
 function ResultsTOC() {
     const [isExpanded, setIsExpanded] = useState(true);
@@ -147,6 +148,11 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
     // intervention admissions
     const moudAdmissions =
         modelOutcome["intervention_admission"].map(accumulateTimesteps);
+    // costs
+    const costs = {
+        "undiscounted_cost": addCommas(modelOutcome["undiscounted_total_cost"].toFixed(2)),
+        "discounted_cost": addCommas(modelOutcome["discounted_total_cost"].toFixed(2)),
+    };
 
     return (
         <>
@@ -233,6 +239,10 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
                 xTitle="Week"
                 yTitle="Deaths"
             />
+            <div className="costs">
+                 <p>Undiscounted Cost: {`$${costs["undiscounted_cost"]}`}</p>
+                 <p>Discounted Cost: {`$${costs["discounted_cost"]}`}</p>
+            </div>
         </>
     );
 }
