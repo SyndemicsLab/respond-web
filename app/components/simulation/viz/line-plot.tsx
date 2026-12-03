@@ -363,14 +363,14 @@ export default function LinePlot(props: LinePlotProps) {
                 onDownload={
                     csvFileName
                         ? () =>
-                            downloadCsv(
-                                pointsToCsv(
-                                    plottedPoints(data, perTimestep),
-                                    xTitle,
-                                    yTitle,
-                                ),
-                                csvFileName,
-                            )
+                              downloadCsv(
+                                  pointsToCsv(
+                                      plottedPoints(data, perTimestep),
+                                      xTitle,
+                                      yTitle,
+                                  ),
+                                  csvFileName,
+                              )
                         : undefined
                 }
             />
@@ -577,15 +577,15 @@ export function MultiLinePlot(props: MultiLinePlotProps) {
                 onDownload={
                     csvFileName
                         ? () =>
-                            downloadCsv(
-                                multiLineDataToCsv(
-                                    data,
-                                    xTitle,
-                                    yTitle,
-                                    perTimestep,
-                                ),
-                                csvFileName,
-                            )
+                              downloadCsv(
+                                  multiLineDataToCsv(
+                                      data,
+                                      xTitle,
+                                      yTitle,
+                                      perTimestep,
+                                  ),
+                                  csvFileName,
+                              )
                         : undefined
                 }
             />
