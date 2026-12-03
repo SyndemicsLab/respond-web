@@ -155,6 +155,7 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
                 perTimestep={false}
                 title="Population Count Over Time"
                 id="population-count-over-time"
+                csvFileName="population_count_over_time.csv"
                 xTitle="Week"
                 yTitle="Population"
             />
@@ -163,6 +164,7 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
                 perTimestep={true}
                 title="Total Overdose Count Over Time"
                 id="total-overdose-count-over-time"
+                csvFileName="total_overdose_count_over_time.csv"
                 xTitle="Week"
                 yTitle="Overdoses"
             />
@@ -171,6 +173,7 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
                 perTimestep={false}
                 title="Cumulative Total Overdose Count Over Time"
                 id="cumulative-total-overdose-count-over-time"
+                csvFileName="cumulative_total_overdose_count_over_time.csv"
                 xTitle="Week"
                 yTitle="Overdoses"
             />
@@ -179,6 +182,7 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
                 perTimestep={true}
                 title="MOUD Admissions Per Timestep"
                 id="moud-admissions-per-timestep"
+                csvFileName="moud_admissions_per_timestep.csv"
                 xTitle="Week"
                 yTitle="Admissions"
             />
@@ -200,6 +204,7 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
                 perTimestep={true}
                 title="Death by Simulation Timestep"
                 id="death-by-simulation-timestep"
+                csvFileName="death_by_simulation_timestep.csv"
                 xTitle="Week"
                 yTitle="Deaths"
             />
@@ -224,6 +229,7 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
                 perTimestep={false}
                 title="Cumulative Death by Simulation Timestep"
                 id="cumulative-death-by-simulation-timestep"
+                csvFileName="cumulative_death_by_simulation_timestep.csv"
                 xTitle="Week"
                 yTitle="Deaths"
             />

@@ -1,6 +1,7 @@
 import * as d3 from "d3";
 import { useRef, useEffect } from "react";
 import { SYNDEMICS_PINK, SYNDEMICS_CYAN, SYNDEMICS_BLUE } from "~/globals";
+import { Button } from "@components/ui/button";
 
 const TOOLTIP_TEXT = "Use your cursor for detailed information";
 
@@ -24,6 +25,7 @@ interface LinePlotProps {
     perTimestep?: boolean;
     title: string;
     id?: string;
+    csvFileName?: string;
     xTitle?: string;
     yTitle?: string;
     width?: number;
@@ -31,9 +33,55 @@ interface LinePlotProps {
     margin?: PlotMargins;
 }
 
-interface MultiLineData {
+export interface MultiLineData {
     value: Point[];
     name: string;
+}
+
+function plottedPoints(data: Point[], perTimestep?: boolean): Point[] {
+    return perTimestep ? data.filter(([week]) => week >= 1) : data;
+}
+
+// Per RFC 4180 we use CRLF format: https://www.rfc-editor.org/info/rfc4180/#section-2
+function csvValue(value: string | number): string {
+    const text = String(value);
+    return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+}
+
+export function pointsToCsv(data: Point[], xLabel = "x", yLabel = "y"): string {
+    return [[xLabel, yLabel], ...data]
+        .map((row) => row.map(csvValue).join(","))
+        .join("\r\n");
+}
+
+export function multiLineDataToCsv(
+    data: MultiLineData[],
+    xLabel = "x",
+    yLabel = "y",
+    perTimestep?: boolean,
+): string {
+    const rows = data.flatMap((series) =>
+        plottedPoints(series.value, perTimestep).map((point) => [
+            point[0],
+            series.name,
+            point[1],
+        ]),
+    );
+
+    return [[xLabel, "Series", yLabel], ...rows]
+        .map((row) => row.map(csvValue).join(","))
+        .join("\r\n");
+}
+
+function downloadCsv(csv: string, fileName: string) {
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = fileName;
+    link.click();
+    URL.revokeObjectURL(url);
 }
 
 interface MultiLinePlotProps {
@@ -41,11 +89,44 @@ interface MultiLinePlotProps {
     perTimestep?: boolean;
     title: string;
     id?: string;
+    csvFileName?: string;
     xTitle?: string;
     yTitle?: string;
     width?: number;
     height?: number;
     margin?: PlotMargins;
+}
+
+function PlotTitle({
+    title,
+    id,
+    onDownload,
+}: {
+    title: string;
+    id?: string;
+    onDownload?: () => void;
+}) {
+    if (!title) {
+        return null;
+    }
+
+    return (
+        <div className="line-plot-title-row">
+            <h2 id={id}>{title}</h2>
+            {onDownload ? (
+                <Button
+                    className="plot-download-button"
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    aria-label="Download CSV"
+                    onClick={onDownload}
+                >
+                    Download
+                </Button>
+            ) : null}
+        </div>
+    );
 }
 
 function pointRange(
@@ -97,6 +178,7 @@ export default function LinePlot(props: LinePlotProps) {
         perTimestep,
         title,
         id,
+        csvFileName,
         xTitle,
         yTitle,
         width = 650,
@@ -126,9 +208,7 @@ export default function LinePlot(props: LinePlotProps) {
             return;
         }
 
-        const plottedData = perTimestep
-            ? data.filter((pt) => pt[0] >= 1)
-            : data;
+        const plottedData = plottedPoints(data, perTimestep);
         if (plottedData.length === 0) {
             return;
         }
@@ -264,11 +344,36 @@ export default function LinePlot(props: LinePlotProps) {
                 tooltip.select("text").text(TOOLTIP_TEXT);
                 currentPoint.attr("visibility", "hidden");
             });
-    }, [data, xTitle, yTitle, width, height, margin, plotContainer]);
+    }, [
+        data,
+        perTimestep,
+        xTitle,
+        yTitle,
+        width,
+        height,
+        margin,
+        plotContainer,
+    ]);
 
     return (
         <div className="line-plot">
-            {title ? <h2 id={id}>{title}</h2> : null}
+            <PlotTitle
+                title={title}
+                id={id}
+                onDownload={
+                    csvFileName
+                        ? () =>
+                            downloadCsv(
+                                pointsToCsv(
+                                    plottedPoints(data, perTimestep),
+                                    xTitle,
+                                    yTitle,
+                                ),
+                                csvFileName,
+                            )
+                        : undefined
+                }
+            />
             <svg viewBox={`0 0 ${width} ${height}`} ref={plotContainer} />
         </div>
     );
@@ -280,6 +385,7 @@ export function MultiLinePlot(props: MultiLinePlotProps) {
         perTimestep,
         title,
         id,
+        csvFileName,
         xTitle,
         yTitle,
         width = 650,
@@ -310,14 +416,10 @@ export function MultiLinePlot(props: MultiLinePlotProps) {
         }
 
         // Keep the axis domain based on the full data, but do not plot week 0.
-        let plottedData = data;
-
-        if (perTimestep) {
-            plottedData = data.map((series) => ({
-                ...series,
-                value: series.value.filter((pt) => pt[0] >= 1),
-            }));
-        }
+        const plottedData = data.map((series) => ({
+            ...series,
+            value: plottedPoints(series.value, perTimestep),
+        }));
 
         const xRange = pointRange(data, 0);
         if (!xRange) {
@@ -456,11 +558,37 @@ export function MultiLinePlot(props: MultiLinePlotProps) {
             currentPoint.attr("visibility", "hidden");
             tooltip.select("text").text(TOOLTIP_TEXT);
         }
-    }, [data, xTitle, yTitle, width, height, margin, plotContainer]);
+    }, [
+        data,
+        perTimestep,
+        xTitle,
+        yTitle,
+        width,
+        height,
+        margin,
+        plotContainer,
+    ]);
 
     return (
         <div className="line-plot">
-            {title ? <h2 id={id}>{title}</h2> : null}
+            <PlotTitle
+                title={title}
+                id={id}
+                onDownload={
+                    csvFileName
+                        ? () =>
+                            downloadCsv(
+                                multiLineDataToCsv(
+                                    data,
+                                    xTitle,
+                                    yTitle,
+                                    perTimestep,
+                                ),
+                                csvFileName,
+                            )
+                        : undefined
+                }
+            />
             <svg viewBox={`0 0 ${width} ${height}`} ref={plotContainer} />
         </div>
     );
