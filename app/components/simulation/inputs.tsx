@@ -148,11 +148,16 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
     // intervention admissions
     const moudAdmissions =
         modelOutcome["intervention_admission"].map(accumulateTimesteps);
-    // costs
-    const costs = {
-        "undiscounted_cost": addCommas(modelOutcome["undiscounted_total_cost"].toFixed(2)),
-        "discounted_cost": addCommas(modelOutcome["discounted_total_cost"].toFixed(2)),
-    };
+    const undiscountedCost =
+        modelOutcome["undiscounted_total_cost"].map((cost, index): Point => {
+            return [index, cost];
+        });
+    const discountedCost =
+        modelOutcome["discounted_total_cost"].map((cost, index): Point => {
+            return [index, cost];
+        });
+    const cumulativeUDCost = cumulativeState(undiscountedCost);
+    const cumulativeDCost = cumulativeState(discountedCost);
 
     return (
         <>
@@ -191,6 +196,42 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
                 csvFileName="moud_admissions_per_timestep.csv"
                 xTitle="Week"
                 yTitle="Admissions"
+            />
+            <MultiLinePlot
+                data={[
+                    {
+                        value: undiscountedCost,
+                        name: "Undiscounted cost",
+                    },
+                    {
+                        value: discountedCost,
+                        name: "Discounted cost",
+                    },
+                ]}
+                perTimestep={true}
+                title="Cost Per Timestep"
+                csvFileName="costs-per-timestep.csv"
+                id="cost-per-timestep"
+                xTitle="Week"
+                yTitle="Cost (USD)"
+            />
+            <MultiLinePlot
+                data={[
+                    {
+                        value: cumulativeUDCost,
+                        name: "Undiscounted cost",
+                    },
+                    {
+                        value: cumulativeDCost,
+                        name: "Discounted cost",
+                    },
+                ]}
+                perTimestep={true}
+                title="Cumulative Cost Per Timestep"
+                id="cumulative-cost-per-timestep"
+                csvFileName="cumulative_cost_per_timestep.csv"
+                xTitle="Week"
+                yTitle="Cost (USD)"
             />
             <MultiLinePlot
                 data={[
@@ -239,10 +280,6 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
                 xTitle="Week"
                 yTitle="Deaths"
             />
-            <div className="costs">
-                 <p>Undiscounted Cost: {`$${costs["undiscounted_cost"]}`}</p>
-                 <p>Discounted Cost: {`$${costs["discounted_cost"]}`}</p>
-            </div>
         </>
     );
 }
