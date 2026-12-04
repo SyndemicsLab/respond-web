@@ -89,11 +89,9 @@ export function parseSimulationModelOutcome(
 
     if (
         (candidate.undiscounted_total_cost !== undefined &&
-            (typeof candidate.undiscounted_total_cost !== "number" ||
-                !Number.isFinite(candidate.undiscounted_total_cost))) ||
+            (typeof candidate.undiscounted_total_cost !== "object")) ||
         (candidate.discounted_total_cost !== undefined &&
-            (typeof candidate.discounted_total_cost !== "number" ||
-                !Number.isFinite(candidate.discounted_total_cost)))
+            (typeof candidate.discounted_total_cost !== "object"))
     ) {
         return null;
     }
