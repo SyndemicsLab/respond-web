@@ -6,7 +6,7 @@
 
 /* SIMULATION */
 
-#simulation {
+#simulation, #simulation-error {
     min-width: 450px;
     width: 100%;
     color: var(--tertiary-color);
@@ -24,6 +24,15 @@
             margin-bottom: 1rem;
         }
     }
+}
+
+#simulation-error {
+    display: flex;
+    flex-direction: column;
+    margin: auto;
+    width: fit-content;
+    gap: 1rem;
+    padding-bottom: 7rem;
 }
 
 .simulation-toc {
@@ -141,11 +150,13 @@
 
 .line-plot-title-row .plot-download-button {
     aspect-ratio: auto;
+    margin: 0.5rem 0;
 }
 
 .line-plot-title-row {
     display: flex;
     align-items: center;
+    height: fit-content;
     gap: 0.75rem;
 
     h2 {
