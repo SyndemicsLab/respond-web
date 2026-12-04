@@ -4,6 +4,9 @@ import { SYNDEMICS_PINK, SYNDEMICS_CYAN, SYNDEMICS_BLUE } from "~/globals";
 import { Button } from "@components/ui/button";
 
 const TOOLTIP_TEXT = "Use your cursor for detailed information";
+const si = d3.format("~s");
+const formatBillions = (v) => si(v).replace("G", "B");
+const tooltipFormat = d3.format(",.0f");
 
 export type Point = [number, number];
 
@@ -258,7 +261,7 @@ export default function LinePlot(props: LinePlotProps) {
         // add the y-axis
         svg.append("g")
             .attr("transform", `translate(${margin.left}, 0)`)
-            .call(d3.axisLeft(y).ticks(20, "s"))
+            .call(d3.axisLeft(y).ticks(20).tickFormat(formatBillions))
             .call((g) => g.selectAll(".domain").remove());
         // transforming the axis label so that it is 12 units closer to the axis
         // and rotating (-90 degrees) so that the bottom of the text faces the
@@ -334,7 +337,7 @@ export default function LinePlot(props: LinePlotProps) {
             .on("mouseover", (_event, d) => {
                 tooltip
                     .select("text")
-                    .text(`(${d.point[0]}, ${Number(d.point[1]).toFixed(2)})`);
+                    .text(`(${d.point[0]}, ${tooltipFormat(d.point[1])})`);
                 currentPoint
                     .attr("cx", x(d.point[0]))
                     .attr("cy", y(d.point[1]))
@@ -481,7 +484,7 @@ export function MultiLinePlot(props: MultiLinePlotProps) {
         // add the y-axis
         svg.append("g")
             .attr("transform", `translate(${margin.left}, 0)`)
-            .call(d3.axisLeft(y).ticks(20, "s"))
+            .call(d3.axisLeft(y).ticks(20).tickFormat(formatBillions))
             .call((g) => g.selectAll(".domain").remove());
         // transforming the axis label so that it is 12 units closer to the axis
         // and rotating (-90 degrees) so that the bottom of the text faces the
@@ -545,7 +548,7 @@ export function MultiLinePlot(props: MultiLinePlotProps) {
             currentPoint.attr("transform", `translate(${x}, ${y})`);
             tooltip
                 .select("text")
-                .text(`${name}: ${v0}, ${Number(v1).toFixed(2)}`);
+                .text(`${name}: ${v0}, ${tooltipFormat(v1)}`);
         }
 
         function pointerentered() {
