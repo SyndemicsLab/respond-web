@@ -3,11 +3,13 @@ import { useRef, useEffect } from "react";
 import { SYNDEMICS_PINK, SYNDEMICS_CYAN, SYNDEMICS_BLUE } from "~/globals";
 import { Button } from "@components/ui/button";
 
+// internal constants
 const TOOLTIP_TEXT = "Use your cursor for detailed information";
 const si = d3.format("~s");
 const formatBillions = (v) => si(v).replace("G", "B");
 const tooltipFormat = d3.format(",.0f");
 
+// internal type definitions
 export type Point = [number, number];
 
 interface Region {
@@ -41,6 +43,19 @@ export interface MultiLineData {
     name: string;
 }
 
+interface MultiLinePlotProps {
+    data: MultiLineData[];
+    perTimestep?: boolean;
+    title: string;
+    id?: string;
+    csvFileName?: string;
+    xTitle?: string;
+    yTitle?: string;
+    width?: number;
+    height?: number;
+    margin?: PlotMargins;
+}
+
 function plottedPoints(data: Point[], perTimestep?: boolean): Point[] {
     return perTimestep ? data.filter(([week]) => week >= 1) : data;
 }
@@ -51,7 +66,11 @@ function csvValue(value: string | number): string {
     return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 
-export function pointsToCsv(data: Point[], xLabel = "x", yLabel = "y"): string {
+export function pointsToCsv(
+    data: Point[],
+    xLabel: string = "x",
+    yLabel: string = "y",
+): string {
     return [[xLabel, yLabel], ...data]
         .map((row) => row.map(csvValue).join(","))
         .join("\r\n");
@@ -59,8 +78,8 @@ export function pointsToCsv(data: Point[], xLabel = "x", yLabel = "y"): string {
 
 export function multiLineDataToCsv(
     data: MultiLineData[],
-    xLabel = "x",
-    yLabel = "y",
+    xLabel: string = "x",
+    yLabel: string = "y",
     perTimestep?: boolean,
 ): string {
     const rows = data.flatMap((series) =>
@@ -85,19 +104,6 @@ function downloadCsv(csv: string, fileName: string) {
     link.download = fileName;
     link.click();
     URL.revokeObjectURL(url);
-}
-
-interface MultiLinePlotProps {
-    data: MultiLineData[];
-    perTimestep?: boolean;
-    title: string;
-    id?: string;
-    csvFileName?: string;
-    xTitle?: string;
-    yTitle?: string;
-    width?: number;
-    height?: number;
-    margin?: PlotMargins;
 }
 
 function PlotTitle({
@@ -546,9 +552,7 @@ export function MultiLinePlot(props: MultiLinePlotProps) {
                 .filter(({ z }) => z === name)
                 .raise();
             currentPoint.attr("transform", `translate(${x}, ${y})`);
-            tooltip
-                .select("text")
-                .text(`${name}: ${v0}, ${tooltipFormat(v1)}`);
+            tooltip.select("text").text(`${name}: ${v0}, ${tooltipFormat(v1)}`);
         }
 
         function pointerentered() {
