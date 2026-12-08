@@ -46,35 +46,17 @@ function csvName(title: string) {
     return `${transformPlotTitle(title, "_")}.csv`;
 }
 
-function ResultsTOC(elements: object[]) {
+function ResultsTOC({ results }: { results: LinePlotData[] }) {
     const [isExpanded, setIsExpanded] = useState(true);
 
-    const simulationSections = [
-        {
-            id: "population-count-over-time",
-            label: "Population Count Over Time",
-        },
-        {
-            id: "total-overdose-count-over-time",
-            label: "Total Overdose Count Over Time",
-        },
-        {
-            id: "cumulative-total-overdose-count-over-time",
-            label: "Cumulative Total Overdose Count Over Time",
-        },
-        {
-            id: "moud-admissions-per-timestep",
-            label: "MOUD Admissions Per Timestep",
-        },
-        {
-            id: "death-by-simulation-timestep",
-            label: "Death by Simulation Timestep",
-        },
-        {
-            id: "cumulative-death-by-simulation-timestep",
-            label: "Cumulative Death by Simulation Timestep",
-        },
-    ] as const;
+    const simulationSections = results.map(
+        (result) => {
+            return ({
+                name: result.title,
+                id: transformPlotTitle(result.title),
+            });
+        }
+    ) as const;
 
     let tocExpanded = isExpanded ? "Collapse" : "Expand";
     const navClass = isExpanded ? "expanded" : "collapsed";
@@ -96,7 +78,7 @@ function ResultsTOC(elements: object[]) {
                                     mask="/simulation"
                                     replace
                                 >
-                                    {section.label}
+                                    {section.name}
                                 </Link>
                             </li>
                         ))}
@@ -273,22 +255,25 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
 
     return (
         <>
-            {linePlots.map((plot: LinePlotData, index: number) => {
-                const plotProps = {
-                    ...plot,
-                    id: transformPlotTitle(plot.title),
-                    csvFileName: csvName(plot.title),
-                };
-                switch (plot.type) {
-                    case "line":
-                        return <LinePlot {...plotProps} />;
-                    case "multiline":
-                        return <MultiLinePlot {...plotProps} />;
-                    default:
-                        console.error("Invalid line plot type specified!");
-                        return null;
-                }
-            })}
+            <ResultsTOC results={linePlots} />
+            <div className="results-main flex flex-col">
+                {linePlots.map((plot: LinePlotData, index: number) => {
+                    const plotProps = {
+                        ...plot,
+                        id: transformPlotTitle(plot.title),
+                        csvFileName: csvName(plot.title),
+                    };
+                    switch (plot.type) {
+                        case "line":
+                            return <LinePlot {...plotProps} />;
+                        case "multiline":
+                            return <MultiLinePlot {...plotProps} />;
+                        default:
+                            console.error("Invalid line plot type specified!");
+                            return null;
+                    }
+                })}
+            </div>
         </>
     );
 }
@@ -397,12 +382,7 @@ export default function Input({
                         {pending || resultsReset ? (
                             <LoadIndicator />
                         ) : (
-                            <>
-                                <ResultsTOC />
-                                <div className="results-main flex flex-col">
-                                    <RunStatus result={runResult} />
-                                </div>
-                            </>
+                            <RunStatus result={runResult} />
                         )}
                     </div>
                     {/*
