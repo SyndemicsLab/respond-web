@@ -19,7 +19,7 @@ import {
     type SimulationModelOutcome,
 } from "@components/simulation/types";
 import { RunStatus } from "@simulation/inputs";
-import { renderWithRouter } from '../utils';
+import { renderWithRouter } from "../utils";
 
 describe("Simulation route contract", () => {
     it("maps loader defaults into explicit initialInputs and presets", () => {
@@ -258,9 +258,11 @@ describe("Simulation route contract", () => {
                         discounted_total_cost: [0, 0, 0],
                     }),
                 }}
-            />, {
-                route: "/simulation"
-        });
+            />,
+            {
+                route: "/simulation",
+            },
+        );
 
         expect(screen.getAllByText("Population Count Over Time")).toBeTruthy();
     });
