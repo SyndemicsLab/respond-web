@@ -779,16 +779,6 @@ input[type="text"].intervention-name-input-error {
         overflow: visible;
         height: calc(100% - 100px);
     }
-
-    & .costs {
-        background-color: var(--secondary-color);
-        scroll-snap-align: start;
-        color: white;
-        padding: 1rem;
-        margin: 0.5rem;
-        font-weight: 600;
-        border-radius: var(--border-radius);
-    }
 }
 
 .email-intake {
