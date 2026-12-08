@@ -49,14 +49,12 @@ function csvName(title: string) {
 function ResultsTOC({ results }: { results: LinePlotData[] }) {
     const [isExpanded, setIsExpanded] = useState(true);
 
-    const simulationSections = results.map(
-        (result) => {
-            return ({
-                name: result.title,
-                id: transformPlotTitle(result.title),
-            });
-        }
-    ) as const;
+    const simulationSections = results.map((result) => {
+        return {
+            name: result.title,
+            id: transformPlotTitle(result.title),
+        };
+    }) as const;
 
     let tocExpanded = isExpanded ? "Collapse" : "Expand";
     const navClass = isExpanded ? "expanded" : "collapsed";

@@ -239,7 +239,10 @@
     }
 
     .tutorial-button {
-        @include buttons.info-button($color: var(--tertiary-color));
+        @include buttons.info-button(
+            $color: var(--tertiary-color),
+            $hover-color: var(--tertiary-color)
+        );
         margin: unset;
     }
 }
