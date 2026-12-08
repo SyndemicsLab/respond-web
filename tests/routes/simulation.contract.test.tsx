@@ -194,8 +194,8 @@ describe("Simulation route contract", () => {
             fatal_overdose: [[2]],
             state: [[3]],
             intervention_admission: [[4]],
-            undiscounted_total_cost: 10.5,
-            discounted_total_cost: 8.25,
+            undiscounted_total_cost: [10.5],
+            discounted_total_cost: [8.25],
         };
 
         expect(parseSimulationModelOutcome(JSON.stringify(outcome))).toEqual(

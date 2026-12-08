@@ -35,8 +35,8 @@ export interface SimulationModelOutcome {
     fatal_overdose: number[][];
     state: number[][];
     intervention_admission: number[][];
-    undiscounted_total_cost?: number;
-    discounted_total_cost?: number;
+    undiscounted_total_cost: number[];
+    discounted_total_cost: number[];
 }
 
 function isHistoryList(value: unknown): value is number[][] {
@@ -50,6 +50,13 @@ function isHistoryList(value: unknown): value is number[][] {
                         typeof value === "number" && Number.isFinite(value),
                 ),
         )
+    );
+}
+
+function isCostList(value: unknown): value is number[] {
+    return (
+        Array.isArray(value) &&
+        value.every((cost) => typeof cost === "number" && Number.isFinite(cost))
     );
 }
 
@@ -88,10 +95,8 @@ export function parseSimulationModelOutcome(
     }
 
     if (
-        (candidate.undiscounted_total_cost !== undefined &&
-            typeof candidate.undiscounted_total_cost !== "object") ||
-        (candidate.discounted_total_cost !== undefined &&
-            typeof candidate.discounted_total_cost !== "object")
+        !isCostList(candidate.undiscounted_total_cost) ||
+        !isCostList(candidate.discounted_total_cost)
     ) {
         return null;
     }
@@ -102,12 +107,8 @@ export function parseSimulationModelOutcome(
         fatal_overdose: candidate.fatal_overdose,
         state: candidate.state,
         intervention_admission: candidate.intervention_admission,
-        ...(candidate.undiscounted_total_cost !== undefined && {
-            undiscounted_total_cost: candidate.undiscounted_total_cost,
-        }),
-        ...(candidate.discounted_total_cost !== undefined && {
-            discounted_total_cost: candidate.discounted_total_cost,
-        }),
+        undiscounted_total_cost: candidate.undiscounted_total_cost,
+        discounted_total_cost: candidate.discounted_total_cost,
     };
 }
 

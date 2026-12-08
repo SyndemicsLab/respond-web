@@ -10,7 +10,7 @@ export function cn(...inputs: ClassValue[]) {
  * Accepts numbers, numeric strings, and BigInts. Signs, decimals,
  * and scientific notation are preserved/expanded correctly.
  */
-export function addCommas(value) {
+export function addCommas(value: unknown) {
     let s = String(value);
 
     // Normalize scientific notation so grouping is deterministic

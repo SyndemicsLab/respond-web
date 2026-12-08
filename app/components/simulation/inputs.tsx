@@ -27,14 +27,20 @@ import LinePlot, { MultiLinePlot } from "@simulation/viz/line-plot";
 // import EmailIntake from "@simulation/emailintake";
 import { addCommas } from "~/lib/utils";
 
-interface LinePlotData {
-    type: "line" | "multiline";
+type LinePlotBase = {
     title: string;
     xTitle: string;
     yTitle: string;
-    data: Point[] | MultiLineData[];
     perTimestep?: boolean;
-}
+};
+
+type SingleLinePlotProps = LinePlotBase & { type: "line"; data: Point[] };
+type MultiLinePlotProps = LinePlotBase & {
+    type: "multiline";
+    data: MultiLineData[];
+};
+
+type LinePlotProps = SingleLinePlotProps | MultiLinePlotProps;
 
 type Separator = "-" | "_";
 
@@ -46,7 +52,7 @@ function csvName(title: string) {
     return `${transformPlotTitle(title, "_")}.csv`;
 }
 
-function ResultsTOC({ results }: { results: LinePlotData[] }) {
+function ResultsTOC({ results }: { results: LinePlotProps[] }) {
     const [isExpanded, setIsExpanded] = useState(true);
 
     const simulationSections = results.map((result) => {
@@ -54,7 +60,7 @@ function ResultsTOC({ results }: { results: LinePlotData[] }) {
             name: result.title,
             id: transformPlotTitle(result.title),
         };
-    }) as const;
+    });
 
     let tocExpanded = isExpanded ? "Collapse" : "Expand";
     const navClass = isExpanded ? "expanded" : "collapsed";
@@ -147,8 +153,8 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
     // intervention admissions
     const moudAdmissions =
         modelOutcome["intervention_admission"].map(accumulateTimesteps);
-    const undiscountedCost = modelOutcome["undiscounted_total_cost"].map(
-        (cost, index): Point => {
+    const undiscountedCost = modelOutcome["undiscounted_total_cost"]?.map(
+        (cost: number, index: number): Point => {
             return [index, cost];
         },
     );
@@ -160,7 +166,7 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
     const cumulativeUDCost = cumulativeState(undiscountedCost);
     const cumulativeDCost = cumulativeState(discountedCost);
 
-    const linePlots: LinePlotData[] = [
+    const linePlots: LinePlotProps[] = [
         {
             type: "line",
             title: "Population Count Over Time",
@@ -255,7 +261,7 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
         <>
             <ResultsTOC results={linePlots} />
             <div className="results-main flex flex-col">
-                {linePlots.map((plot: LinePlotData, index: number) => {
+                {linePlots.map((plot: LinePlotProps, index: number) => {
                     const plotProps = {
                         ...plot,
                         id: transformPlotTitle(plot.title),
@@ -263,9 +269,17 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
                     };
                     switch (plot.type) {
                         case "line":
-                            return <LinePlot {...plotProps} />;
+                            return (
+                                <LinePlot
+                                    {...(plotProps as SingleLinePlotProps)}
+                                />
+                            );
                         case "multiline":
-                            return <MultiLinePlot {...plotProps} />;
+                            return (
+                                <MultiLinePlot
+                                    {...(plotProps as MultiLinePlotProps)}
+                                />
+                            );
                         default:
                             console.error("Invalid line plot type specified!");
                             return null;

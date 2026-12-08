@@ -6,7 +6,8 @@ import { Button } from "@components/ui/button";
 // internal constants
 const TOOLTIP_TEXT = "Use your cursor for detailed information";
 const si = d3.format("~s");
-const formatBillions = (v) => si(v).replace("G", "B");
+const formatBillions = (v: number | { valueOf(): number }) =>
+    si(v).replace("G", "B");
 const tooltipFormat = d3.format(",.0f");
 
 // internal type definitions
@@ -265,9 +266,13 @@ export default function LinePlot(props: LinePlotProps) {
         }
 
         // add the y-axis
+        const yAxis = d3.axisLeft(y).ticks(20).tickFormat(formatBillions);
+
         svg.append("g")
             .attr("transform", `translate(${margin.left}, 0)`)
-            .call(d3.axisLeft(y).ticks(20).tickFormat(formatBillions))
+            .call((g) => {
+                yAxis(g);
+            })
             .call((g) => g.selectAll(".domain").remove());
         // transforming the axis label so that it is 12 units closer to the axis
         // and rotating (-90 degrees) so that the bottom of the text faces the
@@ -488,9 +493,12 @@ export function MultiLinePlot(props: MultiLinePlotProps) {
         }
 
         // add the y-axis
+        const yAxis = d3.axisLeft(y).ticks(20).tickFormat(formatBillions);
         svg.append("g")
             .attr("transform", `translate(${margin.left}, 0)`)
-            .call(d3.axisLeft(y).ticks(20).tickFormat(formatBillions))
+            .call((g) => {
+                yAxis(g);
+            })
             .call((g) => g.selectAll(".domain").remove());
         // transforming the axis label so that it is 12 units closer to the axis
         // and rotating (-90 degrees) so that the bottom of the text faces the
@@ -552,7 +560,9 @@ export function MultiLinePlot(props: MultiLinePlotProps) {
                 .filter(({ z }) => z === name)
                 .raise();
             currentPoint.attr("transform", `translate(${x}, ${y})`);
-            tooltip.select("text").text(`${name}: ${v0}, ${tooltipFormat(v1)}`);
+            tooltip
+                .select("text")
+                .text(`${name}: ${v0}, ${tooltipFormat(v1 as number)}`);
         }
 
         function pointerentered() {
