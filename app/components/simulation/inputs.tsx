@@ -25,7 +25,6 @@ import { Link } from "react-router";
 import { LoadIndicator } from "@components/ui/mock/timed-loader";
 import LinePlot, { MultiLinePlot } from "@simulation/viz/line-plot";
 // import EmailIntake from "@simulation/emailintake";
-import { addCommas } from "~/lib/utils";
 
 type LinePlotBase = {
     title: string;
@@ -271,12 +270,14 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
                         case "line":
                             return (
                                 <LinePlot
+                                    key={index}
                                     {...(plotProps as SingleLinePlotProps)}
                                 />
                             );
                         case "multiline":
                             return (
                                 <MultiLinePlot
+                                    key={index}
                                     {...(plotProps as MultiLinePlotProps)}
                                 />
                             );
