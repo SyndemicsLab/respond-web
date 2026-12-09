@@ -19,6 +19,7 @@ import {
     type SimulationModelOutcome,
 } from "@components/simulation/types";
 import { RunStatus } from "@simulation/inputs";
+import { renderWithRouter } from "../utils";
 
 describe("Simulation route contract", () => {
     it("maps loader defaults into explicit initialInputs and presets", () => {
@@ -194,8 +195,8 @@ describe("Simulation route contract", () => {
             fatal_overdose: [[2]],
             state: [[3]],
             intervention_admission: [[4]],
-            undiscounted_total_cost: 10.5,
-            discounted_total_cost: 8.25,
+            undiscounted_total_cost: [10.5],
+            discounted_total_cost: [8.25],
         };
 
         expect(parseSimulationModelOutcome(JSON.stringify(outcome))).toEqual(
@@ -242,7 +243,7 @@ describe("Simulation route contract", () => {
     });
 
     it("renders successful run results", () => {
-        render(
+        const { router } = renderWithRouter(
             <RunStatus
                 result={{
                     ok: true,
@@ -253,9 +254,14 @@ describe("Simulation route contract", () => {
                         fatal_overdose: [[0], [0], [0]],
                         state: [[0], [0], [0]],
                         intervention_admission: [[0], [0], [0]],
+                        undiscounted_total_cost: [0, 0, 0],
+                        discounted_total_cost: [0, 0, 0],
                     }),
                 }}
             />,
+            {
+                route: "/simulation",
+            },
         );
 
         expect(screen.getAllByText("Population Count Over Time")).toBeTruthy();

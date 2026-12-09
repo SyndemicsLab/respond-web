@@ -292,15 +292,15 @@ export function deleteIntervention(
             // only No Treatment makes it this far
             if (!toDelete.postPopulation) {
                 return {
-                    ...intervention,
-                    active: intervention.active || deletingActive,
+                    ...newIntervention,
+                    active: newIntervention.active || deletingActive,
                 };
             }
             return {
                 ...newIntervention,
-                active: intervention.active || deletingActive,
+                active: newIntervention.active || deletingActive,
                 population:
-                    intervention.population +
+                    newIntervention.population +
                     toDelete.population +
                     toDelete.postPopulation,
             };

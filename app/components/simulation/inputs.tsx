@@ -19,42 +19,47 @@ import {
     DialogDescription,
     // DialogFooter,
 } from "@components/ui/dialog";
-import type { Point } from "@simulation/viz/line-plot";
+import type { Point, MultiLineData } from "@simulation/viz/line-plot";
 import Interventions from "@simulation/interventions";
 import { Link } from "react-router";
 import { LoadIndicator } from "@components/ui/mock/timed-loader";
 import LinePlot, { MultiLinePlot } from "@simulation/viz/line-plot";
 // import EmailIntake from "@simulation/emailintake";
 
-function ResultsTOC() {
+type LinePlotBase = {
+    title: string;
+    xTitle: string;
+    yTitle: string;
+    perTimestep?: boolean;
+};
+
+type SingleLinePlotProps = LinePlotBase & { type: "line"; data: Point[] };
+type MultiLinePlotProps = LinePlotBase & {
+    type: "multiline";
+    data: MultiLineData[];
+};
+
+type LinePlotProps = SingleLinePlotProps | MultiLinePlotProps;
+
+type Separator = "-" | "_";
+
+function transformPlotTitle(title: string, separator: Separator = "-") {
+    return title.toLowerCase().replace(/ /g, separator);
+}
+
+function csvName(title: string) {
+    return `${transformPlotTitle(title, "_")}.csv`;
+}
+
+function ResultsTOC({ results }: { results: LinePlotProps[] }) {
     const [isExpanded, setIsExpanded] = useState(true);
 
-    const simulationSections = [
-        {
-            id: "population-count-over-time",
-            label: "Population Count Over Time",
-        },
-        {
-            id: "total-overdose-count-over-time",
-            label: "Total Overdose Count Over Time",
-        },
-        {
-            id: "cumulative-total-overdose-count-over-time",
-            label: "Cumulative Total Overdose Count Over Time",
-        },
-        {
-            id: "moud-admissions-per-timestep",
-            label: "MOUD Admissions Per Timestep",
-        },
-        {
-            id: "death-by-simulation-timestep",
-            label: "Death by Simulation Timestep",
-        },
-        {
-            id: "cumulative-death-by-simulation-timestep",
-            label: "Cumulative Death by Simulation Timestep",
-        },
-    ] as const;
+    const simulationSections = results.map((result) => {
+        return {
+            name: result.title,
+            id: transformPlotTitle(result.title),
+        };
+    });
 
     let tocExpanded = isExpanded ? "Collapse" : "Expand";
     const navClass = isExpanded ? "expanded" : "collapsed";
@@ -76,7 +81,7 @@ function ResultsTOC() {
                                     mask="/simulation"
                                     replace
                                 >
-                                    {section.label}
+                                    {section.name}
                                 </Link>
                             </li>
                         ))}
@@ -147,92 +152,141 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
     // intervention admissions
     const moudAdmissions =
         modelOutcome["intervention_admission"].map(accumulateTimesteps);
+    const undiscountedCost = modelOutcome["undiscounted_total_cost"]?.map(
+        (cost: number, index: number): Point => {
+            return [index, cost];
+        },
+    );
+    const discountedCost = modelOutcome["discounted_total_cost"].map(
+        (cost, index): Point => {
+            return [index, cost];
+        },
+    );
+    const cumulativeUDCost = cumulativeState(undiscountedCost);
+    const cumulativeDCost = cumulativeState(discountedCost);
+
+    const linePlots: LinePlotProps[] = [
+        {
+            type: "line",
+            title: "Population Count Over Time",
+            xTitle: "Week",
+            yTitle: "Population",
+            data: population,
+        },
+        {
+            type: "line",
+            title: "Total Overdose Count Over Time",
+            xTitle: "Week",
+            yTitle: "Overdoses",
+            data: totalOD,
+            perTimestep: true,
+        },
+        {
+            type: "line",
+            title: "Cumulative Total Overdose Count Over Time",
+            xTitle: "Week",
+            yTitle: "Overdoses",
+            data: cumulativeTotalOD,
+        },
+        {
+            type: "line",
+            title: "MOUD Admissions Per Timestep",
+            xTitle: "Week",
+            yTitle: "Admissions",
+            data: moudAdmissions,
+            perTimestep: true,
+        },
+        {
+            type: "multiline",
+            title: "Costs Per Timestep",
+            xTitle: "Week",
+            yTitle: "Cost (USD)",
+            data: [
+                { value: undiscountedCost, name: "Undiscounted cost" },
+                { value: discountedCost, name: "Discounted cost" },
+            ],
+            perTimestep: true,
+        },
+        {
+            type: "multiline",
+            title: "Cumulative Costs Per Timestep",
+            xTitle: "Week",
+            yTitle: "Cost (USD)",
+            data: [
+                { value: cumulativeUDCost, name: "Undiscounted cost" },
+                { value: cumulativeDCost, name: "Discounted cost" },
+            ],
+            perTimestep: true,
+        },
+        {
+            type: "multiline",
+            title: "Death By Simulation Timestep",
+            xTitle: "Week",
+            yTitle: "Deaths",
+            data: [
+                { value: bgDeathData, name: "Per-Timestep Background Death" },
+                { value: fatalOD, name: "Per-Timestep Fatal Overdose Death" },
+                {
+                    value: sumResults(bgDeathData, fatalOD),
+                    name: "Per-Timestep Total Death",
+                },
+            ],
+            perTimestep: true,
+        },
+        {
+            type: "multiline",
+            title: "Cumulative Death By Simulation Timestep",
+            xTitle: "Week",
+            yTitle: "Deaths",
+            data: [
+                {
+                    value: cumulativeBGDeathData,
+                    name: "Cumulative Background Death",
+                },
+                {
+                    value: cumulativeFatalOD,
+                    name: "Cumulative Fatal Overdose Death",
+                },
+                {
+                    value: sumResults(cumulativeBGDeathData, cumulativeFatalOD),
+                    name: "Cumulative Total Death",
+                },
+            ],
+            perTimestep: true,
+        },
+    ];
 
     return (
         <>
-            <LinePlot
-                data={population}
-                perTimestep={false}
-                title="Population Count Over Time"
-                id="population-count-over-time"
-                csvFileName="population_count_over_time.csv"
-                xTitle="Week"
-                yTitle="Population"
-            />
-            <LinePlot
-                data={totalOD}
-                perTimestep={true}
-                title="Total Overdose Count Over Time"
-                id="total-overdose-count-over-time"
-                csvFileName="total_overdose_count_over_time.csv"
-                xTitle="Week"
-                yTitle="Overdoses"
-            />
-            <LinePlot
-                data={cumulativeTotalOD}
-                perTimestep={false}
-                title="Cumulative Total Overdose Count Over Time"
-                id="cumulative-total-overdose-count-over-time"
-                csvFileName="cumulative_total_overdose_count_over_time.csv"
-                xTitle="Week"
-                yTitle="Overdoses"
-            />
-            <LinePlot
-                data={moudAdmissions}
-                perTimestep={true}
-                title="MOUD Admissions Per Timestep"
-                id="moud-admissions-per-timestep"
-                csvFileName="moud_admissions_per_timestep.csv"
-                xTitle="Week"
-                yTitle="Admissions"
-            />
-            <MultiLinePlot
-                data={[
-                    {
-                        value: bgDeathData,
-                        name: "Per-Timestep Background Death",
-                    },
-                    {
-                        value: fatalOD,
-                        name: "Per-Timestep Fatal Overdose Death",
-                    },
-                    {
-                        value: sumResults(bgDeathData, fatalOD),
-                        name: "Per-Timestep Total Death",
-                    },
-                ]}
-                perTimestep={true}
-                title="Death by Simulation Timestep"
-                id="death-by-simulation-timestep"
-                csvFileName="death_by_simulation_timestep.csv"
-                xTitle="Week"
-                yTitle="Deaths"
-            />
-            <MultiLinePlot
-                data={[
-                    {
-                        value: cumulativeBGDeathData,
-                        name: "Cumulative Background Death",
-                    },
-                    {
-                        value: cumulativeFatalOD,
-                        name: "Cumulative Fatal Overdose Death",
-                    },
-                    {
-                        value: sumResults(
-                            cumulativeBGDeathData,
-                            cumulativeFatalOD,
-                        ),
-                        name: "Cumulative Total Death",
-                    },
-                ]}
-                perTimestep={false}
-                title="Cumulative Death by Simulation Timestep"
-                id="cumulative-death-by-simulation-timestep"
-                csvFileName="cumulative_death_by_simulation_timestep.csv"
-                xTitle="Week"
-                yTitle="Deaths"
-            />
+            <ResultsTOC results={linePlots} />
+            <div className="results-main flex flex-col">
+                {linePlots.map((plot: LinePlotProps, index: number) => {
+                    const plotProps = {
+                        ...plot,
+                        id: transformPlotTitle(plot.title),
+                        csvFileName: csvName(plot.title),
+                    };
+                    switch (plot.type) {
+                        case "line":
+                            return (
+                                <LinePlot
+                                    key={index}
+                                    {...(plotProps as SingleLinePlotProps)}
+                                />
+                            );
+                        case "multiline":
+                            return (
+                                <MultiLinePlot
+                                    key={index}
+                                    {...(plotProps as MultiLinePlotProps)}
+                                />
+                            );
+                        default:
+                            console.error("Invalid line plot type specified!");
+                            return null;
+                    }
+                })}
+            </div>
         </>
     );
 }
@@ -341,12 +395,7 @@ export default function Input({
                         {pending || resultsReset ? (
                             <LoadIndicator />
                         ) : (
-                            <>
-                                <ResultsTOC />
-                                <div className="results-main flex flex-col">
-                                    <RunStatus result={runResult} />
-                                </div>
-                            </>
+                            <RunStatus result={runResult} />
                         )}
                     </div>
                     {/*
