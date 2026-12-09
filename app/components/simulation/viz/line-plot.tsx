@@ -1,4 +1,5 @@
 import * as d3 from "d3";
+import type { ScaleLinear } from "d3-scale";
 import { useRef, useEffect } from "react";
 import { SYNDEMICS_PINK, SYNDEMICS_CYAN, SYNDEMICS_BLUE } from "~/globals";
 import { Button } from "@components/ui/button";
@@ -55,6 +56,18 @@ interface MultiLinePlotProps {
     width?: number;
     height?: number;
     margin?: PlotMargins;
+}
+
+interface AxisArguments {
+    svg: d3.Selection<SVGSVGElement, unknown, null, undefined>;
+    x: ScaleLinear<number, number>;
+    y: ScaleLinear<number, number>;
+    width: number;
+    height: number;
+    xTitle: string | undefined;
+    yTitle: string | undefined;
+    maxPoints: number;
+    margin: PlotMargins;
 }
 
 function plottedPoints(data: Point[], perTimestep?: boolean): Point[] {
@@ -176,6 +189,59 @@ function createTooltip(
     return tooltip;
 }
 
+function createAxes({
+    svg,
+    x,
+    y,
+    width,
+    height,
+    xTitle,
+    yTitle,
+    maxPoints,
+    margin,
+}: AxisArguments) {
+    // add the x-axis
+    // the constant 80 was chosen arbitrarily
+    svg.append("g")
+        .attr("transform", `translate(0, ${height - margin.bottom})`)
+        .call(
+            d3
+                .axisBottom(x)
+                .ticks(
+                    maxPoints < 10 ? maxPoints : width / 80,
+                    maxPoints < 10 ? "g" : "d",
+                )
+                .tickSizeOuter(0),
+        );
+    if (xTitle) {
+        svg.append("text")
+            .attr("transform", `translate(${width / 2}, ${height})`)
+            .attr("text-anchor", "middle")
+            .attr("alignment-baseline", "after-edge")
+            .attr("font-size", "0.8rem")
+            .text(xTitle);
+    }
+
+    // add the y-axis
+    const yAxis = d3.axisLeft(y).ticks(20).tickFormat(formatBillions);
+    svg.append("g")
+        .attr("transform", `translate(${margin.left}, 0)`)
+        .call((g) => {
+            yAxis(g);
+        })
+        .call((g) => g.selectAll(".domain").remove());
+    // transforming the axis label so that it is 12 units closer to the axis
+    // and rotating (-90 degrees) so that the bottom of the text faces the
+    // axis
+    if (yTitle) {
+        svg.append("text")
+            .attr("transform", `translate(12, ${height / 2}) rotate(-90)`)
+            .attr("text-anchor", "middle")
+            .attr("font-size", "0.8rem")
+            .text(yTitle);
+    }
+}
+
 /*
   Draws a line plot from data of the shape [2, N], e.g. [[0,0], [1,1], [2,2]],
   where N is the number of points in the data set.
@@ -243,47 +309,17 @@ export default function LinePlot(props: LinePlotProps) {
             .x((d) => x(d[0]))
             .y((d) => y(d[1]));
 
-        // add the x-axis
-        // the constant 80 was chosen arbitrarily
-        svg.append("g")
-            .attr("transform", `translate(0, ${height - margin.bottom})`)
-            .call(
-                d3
-                    .axisBottom(x)
-                    .ticks(
-                        data.length < 10 ? data.length : width / 80,
-                        data.length < 10 ? "g" : "d",
-                    )
-                    .tickSizeOuter(0),
-            );
-        if (xTitle) {
-            svg.append("text")
-                .attr("transform", `translate(${width / 2}, ${height})`)
-                .attr("text-anchor", "middle")
-                .attr("alignment-baseline", "after-edge")
-                .attr("font-size", "0.8rem")
-                .text(xTitle);
-        }
-
-        // add the y-axis
-        const yAxis = d3.axisLeft(y).ticks(20).tickFormat(formatBillions);
-
-        svg.append("g")
-            .attr("transform", `translate(${margin.left}, 0)`)
-            .call((g) => {
-                yAxis(g);
-            })
-            .call((g) => g.selectAll(".domain").remove());
-        // transforming the axis label so that it is 12 units closer to the axis
-        // and rotating (-90 degrees) so that the bottom of the text faces the
-        // axis
-        if (yTitle) {
-            svg.append("text")
-                .attr("transform", `translate(12, ${height / 2}) rotate(-90)`)
-                .attr("text-anchor", "middle")
-                .attr("font-size", "0.8rem")
-                .text(yTitle);
-        }
+        createAxes({
+            svg: svg,
+            x: x,
+            y: y,
+            height: height,
+            width: width,
+            xTitle: xTitle,
+            yTitle: yTitle,
+            maxPoints: data.length,
+            margin: margin,
+        });
 
         const tooltip = createTooltip(svg, margin);
         // line
@@ -470,46 +506,17 @@ export function MultiLinePlot(props: MultiLinePlotProps) {
         // decide how to draw ticks on the x-axis
         const maxPoints = Math.max(...plottedData.map((p) => p.value.length));
 
-        // add the x-axis
-        // the constant 80 was chosen arbitrarily
-        svg.append("g")
-            .attr("transform", `translate(0, ${height - margin.bottom})`)
-            .call(
-                d3
-                    .axisBottom(x)
-                    .ticks(
-                        maxPoints < 10 ? maxPoints : width / 80,
-                        maxPoints < 10 ? "g" : "d",
-                    )
-                    .tickSizeOuter(0),
-            );
-        if (xTitle) {
-            svg.append("text")
-                .attr("transform", `translate(${width / 2}, ${height})`)
-                .attr("text-anchor", "middle")
-                .attr("alignment-baseline", "after-edge")
-                .attr("font-size", "0.8rem")
-                .text(xTitle);
-        }
-
-        // add the y-axis
-        const yAxis = d3.axisLeft(y).ticks(20).tickFormat(formatBillions);
-        svg.append("g")
-            .attr("transform", `translate(${margin.left}, 0)`)
-            .call((g) => {
-                yAxis(g);
-            })
-            .call((g) => g.selectAll(".domain").remove());
-        // transforming the axis label so that it is 12 units closer to the axis
-        // and rotating (-90 degrees) so that the bottom of the text faces the
-        // axis
-        if (yTitle) {
-            svg.append("text")
-                .attr("transform", `translate(12, ${height / 2}) rotate(-90)`)
-                .attr("text-anchor", "middle")
-                .attr("font-size", "0.8rem")
-                .text(yTitle);
-        }
+        createAxes({
+            svg: svg,
+            x: x,
+            y: y,
+            height: height,
+            width: width,
+            xTitle: xTitle,
+            yTitle: yTitle,
+            maxPoints: maxPoints,
+            margin: margin,
+        });
 
         // group the points by series
         const groups = d3.rollup(
