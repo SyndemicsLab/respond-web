@@ -24,6 +24,8 @@ import Interventions from "@simulation/interventions";
 import { Link } from "react-router";
 import { LoadIndicator } from "@components/ui/mock/timed-loader";
 import LinePlot, { MultiLinePlot } from "@simulation/viz/line-plot";
+import basecase from "~/data/basecase.json";
+import { useInputs } from "@components/input-contexts";
 // import EmailIntake from "@simulation/emailintake";
 
 type LinePlotBase = {
@@ -137,6 +139,35 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
         return <p>There was an issue with the simulation outcomes.</p>;
     }
 
+    // construct base case values
+    const inputs = useInputs();
+    const basecaseTimesteps = basecase.filter(
+        (datapoint) => datapoint.timestep <= inputs.duration
+    );
+    // create an empty array for each timestep
+    let basecaseResults = {
+        population: Array.from({length: inputs.duration + 1}, () => []),
+        moudAdmissions: Array.from({length: inputs.duration + 1}, () => []),
+        totalOD: Array.from({length: inputs.duration + 1}, () => []),
+        // costs omitted until added to data
+        // undiscountedCost: Array.from({length: inputs.duration + 1}, () => []),
+        // discountedCost: Array.from({length: inputs.duration + 1}, () => []),
+        fatalOD: Array.from({length: inputs.duration + 1}, () => []),
+        bgDeath: Array.from({length: inputs.duration + 1}, () => []),
+    }
+    basecaseTimesteps.map((datapoint: object): void => {
+        basecaseResults["population"][datapoint.timestep].push(datapoint.state);
+        basecaseResults["moudAdmissions"][datapoint.timestep].push(datapoint.admissions);
+        basecaseResults["totalOD"][datapoint.timestep].push(datapoint.total_overdose);
+        basecaseResults["fatalOD"][datapoint.timestep].push(datapoint.fatal_overdose);
+        basecaseResults["bgDeath"][datapoint.timestep].push(datapoint.background_death);
+    });
+    const basecasePopulation = basecaseResults["population"].map(accumulateTimesteps);
+    const basecaseAdmissions = basecaseResults["moudAdmissions"].map(accumulateTimesteps);
+    const basecaseTotalOD = basecaseResults["totalOD"].map(accumulateTimesteps);
+    const basecaseFatalOD = basecaseResults["fatalOD"].map(accumulateTimesteps);
+    const basecaseBGDeath = basecaseResults["bgDeath"].map(accumulateTimesteps);
+
     // background death
     const bgDeathData =
         modelOutcome["background_death"].map(accumulateTimesteps);
@@ -158,7 +189,7 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
         },
     );
     const discountedCost = modelOutcome["discounted_total_cost"].map(
-        (cost, index): Point => {
+        (cost: number, index: number): Point => {
             return [index, cost];
         },
     );
@@ -166,6 +197,21 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
     const cumulativeDCost = cumulativeState(discountedCost);
 
     const linePlots: LinePlotProps[] = [
+        {
+            type: "multiline",
+            title: "Base Case Deaths",
+            xTitle: "Week",
+            yTitle: "Deaths",
+            data: [
+                { value: basecaseBGDeath, name: "Per-Timestep Background Death" },
+                { value: basecaseFatalOD, name: "Per-Timestep Fatal Overdose Death" },
+                {
+                    value: sumResults(basecaseBGDeath, basecaseFatalOD),
+                    name: "Per-Timestep Total Death",
+                },
+            ],
+            perTimestep: true,
+        },
         {
             type: "line",
             title: "Population Count Over Time",
