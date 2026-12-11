@@ -213,6 +213,21 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
             perTimestep: true,
         },
         {
+            type: "multiline",
+            title: "Cumulative Base Case Deaths",
+            xTitle: "Week",
+            yTitle: "Deaths",
+            data: [
+                { value: cumulativeState(basecaseBGDeath), name: "Per-Timestep Background Death" },
+                { value: cumulativeState(basecaseFatalOD), name: "Per-Timestep Fatal Overdose Death" },
+                {
+                    value: sumResults(cumulativeState(basecaseBGDeath), cumulativeState(basecaseFatalOD)),
+                    name: "Per-Timestep Total Death",
+                },
+            ],
+            perTimestep: true,
+        },
+        {
             type: "line",
             title: "Population Count Over Time",
             xTitle: "Week",
