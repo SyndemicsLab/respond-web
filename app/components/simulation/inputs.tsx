@@ -199,21 +199,6 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
     const linePlots: LinePlotProps[] = [
         {
             type: "multiline",
-            title: "Base Case Deaths",
-            xTitle: "Week",
-            yTitle: "Deaths",
-            data: [
-                { value: basecaseBGDeath, name: "Per-Timestep Background Death" },
-                { value: basecaseFatalOD, name: "Per-Timestep Fatal Overdose Death" },
-                {
-                    value: sumResults(basecaseBGDeath, basecaseFatalOD),
-                    name: "Per-Timestep Total Death",
-                },
-            ],
-            perTimestep: true,
-        },
-        {
-            type: "multiline",
             title: "Cumulative Base Case Deaths",
             xTitle: "Week",
             yTitle: "Deaths",
@@ -228,11 +213,14 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
             perTimestep: true,
         },
         {
-            type: "line",
+            type: "multiline",
             title: "Population Count Over Time",
             xTitle: "Week",
             yTitle: "Population",
-            data: population,
+            data: [
+                { value: population, name: "Simulated population" },
+                { value: basecasePopulation, name: "MA base case population", basecase: true },
+            ],
         },
         {
             type: "line",
@@ -290,6 +278,12 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
                 {
                     value: sumResults(bgDeathData, fatalOD),
                     name: "Per-Timestep Total Death",
+                },
+                { value: basecaseBGDeath, name: "Base Case Per-Timestep Background Death" },
+                { value: basecaseFatalOD, name: "Base Case Per-Timestep Fatal Overdose Death" },
+                {
+                    value: sumResults(basecaseBGDeath, basecaseFatalOD),
+                    name: "Base Case Per-Timestep Total Death",
                 },
             ],
             perTimestep: true,

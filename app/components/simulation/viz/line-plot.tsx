@@ -43,6 +43,7 @@ interface LinePlotProps {
 export interface MultiLineData {
     value: Point[];
     name: string;
+    basecase?: boolean;
 }
 
 interface MultiLinePlotProps {
@@ -535,7 +536,7 @@ export function MultiLinePlot(props: MultiLinePlotProps) {
             .data(groups.values())
             .join("path")
             .style("mix-blend-mode", "multiply")
-            .attr("stroke", (_, i: number): string => colors(i))
+            .attr("stroke", (d, i: number): string => d.basecase ? colors(i - (data.length / 2)): colors(i))
             .attr("d", (group) => {
                 const pts = group.map(
                     ([x, y]) => [x as number, y as number] as Point,
