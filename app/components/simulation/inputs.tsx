@@ -324,25 +324,25 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
             xTitle: "Week",
             yTitle: "Deaths",
             data: [
-                { value: bgDeathData, name: "Per-Timestep Background Death" },
-                { value: fatalOD, name: "Per-Timestep Fatal Overdose Death" },
+                { value: bgDeathData, name: "Per-timestep background death" },
+                { value: fatalOD, name: "Per-timestep fatal overdose death" },
                 {
                     value: sumResults(bgDeathData, fatalOD),
-                    name: "Per-Timestep Total Death",
+                    name: "Per-timestep total death",
                 },
                 {
                     value: basecaseBGDeath,
-                    name: "Base Case Per-Timestep Background Death",
+                    name: "MA base case per-timestep background death",
                     basecase: true,
                 },
                 {
                     value: basecaseFatalOD,
-                    name: "Base Case Per-Timestep Fatal Overdose Death",
+                    name: "MA base case per-timestep fatal overdose death",
                     basecase: true,
                 },
                 {
                     value: sumResults(basecaseBGDeath, basecaseFatalOD),
-                    name: "Base Case Per-Timestep Total Death",
+                    name: "MA base case per-timestep total death",
                     basecase: true,
                 },
             ],
@@ -356,24 +356,24 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
             data: [
                 {
                     value: cumulativeBGDeathData,
-                    name: "Cumulative Background Death",
+                    name: "Cumulative background death",
                 },
                 {
                     value: cumulativeFatalOD,
-                    name: "Cumulative Fatal Overdose Death",
+                    name: "Cumulative fatal overdose death",
                 },
                 {
                     value: sumResults(cumulativeBGDeathData, cumulativeFatalOD),
-                    name: "Cumulative Total Death",
+                    name: "Cumulative total death",
                 },
                 {
                     value: cumulativeState(basecaseBGDeath),
-                    name: "Per-Timestep Background Death",
+                    name: "MA base case cumulative background death",
                     basecase: true,
                 },
                 {
                     value: cumulativeState(basecaseFatalOD),
-                    name: "Per-Timestep Fatal Overdose Death",
+                    name: "MA base case cumulative fatal overdose death",
                     basecase: true,
                 },
                 {
@@ -381,7 +381,7 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
                         cumulativeState(basecaseBGDeath),
                         cumulativeState(basecaseFatalOD),
                     ),
-                    name: "Per-Timestep Total Death",
+                    name: "MA base case cumulative total death",
                     basecase: true,
                 },
             ],
