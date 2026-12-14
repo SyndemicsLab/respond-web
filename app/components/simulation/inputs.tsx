@@ -24,6 +24,8 @@ import Interventions from "@simulation/interventions";
 import { Link } from "react-router";
 import { LoadIndicator } from "@components/ui/mock/timed-loader";
 import LinePlot, { MultiLinePlot } from "@simulation/viz/line-plot";
+import basecase from "~/data/basecase.json";
+import { useInputs } from "@components/input-contexts";
 // import EmailIntake from "@simulation/emailintake";
 
 type LinePlotBase = {
@@ -34,6 +36,7 @@ type LinePlotBase = {
 };
 
 type SingleLinePlotProps = LinePlotBase & { type: "line"; data: Point[] };
+
 type MultiLinePlotProps = LinePlotBase & {
     type: "multiline";
     data: MultiLineData[];
@@ -42,6 +45,27 @@ type MultiLinePlotProps = LinePlotBase & {
 type LinePlotProps = SingleLinePlotProps | MultiLinePlotProps;
 
 type Separator = "-" | "_";
+
+type BaseCaseDataPoint = {
+    timestep: number;
+    intervention: string;
+    behavior: string;
+    state: number;
+    admissions: number;
+    total_overdose: number;
+    fatal_overdose: number;
+    background_death: number;
+};
+
+type BaseCaseResults = {
+    population: number[][];
+    moudAdmissions: number[][];
+    totalOD: number[][];
+    // undiscountedCost: number[][];
+    // discountedCost: number[][];
+    fatalOD: number[][];
+    bgDeath: number[][];
+};
 
 function transformPlotTitle(title: string, separator: Separator = "-") {
     return title.toLowerCase().replace(/ /g, separator);
@@ -137,6 +161,45 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
         return <p>There was an issue with the simulation outcomes.</p>;
     }
 
+    // construct base case values
+    const inputs = useInputs();
+    const basecaseTimesteps = basecase.filter(
+        (datapoint) => datapoint.timestep <= inputs.duration,
+    );
+    // create an empty array for each timestep
+    const basecaseResults: BaseCaseResults = {
+        population: Array.from({ length: inputs.duration + 1 }, () => []),
+        moudAdmissions: Array.from({ length: inputs.duration + 1 }, () => []),
+        totalOD: Array.from({ length: inputs.duration + 1 }, () => []),
+        // costs omitted until added to data
+        // undiscountedCost: Array.from({length: inputs.duration + 1}, () => []),
+        // discountedCost: Array.from({length: inputs.duration + 1}, () => []),
+        fatalOD: Array.from({ length: inputs.duration + 1 }, () => []),
+        bgDeath: Array.from({ length: inputs.duration + 1 }, () => []),
+    };
+    basecaseTimesteps.map((datapoint: BaseCaseDataPoint): void => {
+        basecaseResults["population"][datapoint.timestep].push(datapoint.state);
+        basecaseResults["moudAdmissions"][datapoint.timestep].push(
+            datapoint.admissions,
+        );
+        basecaseResults["totalOD"][datapoint.timestep].push(
+            datapoint.total_overdose,
+        );
+        basecaseResults["fatalOD"][datapoint.timestep].push(
+            datapoint.fatal_overdose,
+        );
+        basecaseResults["bgDeath"][datapoint.timestep].push(
+            datapoint.background_death,
+        );
+    });
+    const basecasePopulation =
+        basecaseResults["population"].map(accumulateTimesteps);
+    const basecaseAdmissions =
+        basecaseResults["moudAdmissions"].map(accumulateTimesteps);
+    const basecaseTotalOD = basecaseResults["totalOD"].map(accumulateTimesteps);
+    const basecaseFatalOD = basecaseResults["fatalOD"].map(accumulateTimesteps);
+    const basecaseBGDeath = basecaseResults["bgDeath"].map(accumulateTimesteps);
+
     // background death
     const bgDeathData =
         modelOutcome["background_death"].map(accumulateTimesteps);
@@ -158,7 +221,7 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
         },
     );
     const discountedCost = modelOutcome["discounted_total_cost"].map(
-        (cost, index): Point => {
+        (cost: number, index: number): Point => {
             return [index, cost];
         },
     );
@@ -167,33 +230,70 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
 
     const linePlots: LinePlotProps[] = [
         {
-            type: "line",
+            type: "multiline",
             title: "Population Count Over Time",
             xTitle: "Week",
             yTitle: "Population",
-            data: population,
+            data: [
+                { value: population, name: "Simulated population" },
+                {
+                    value: basecasePopulation,
+                    name: "MA base case population",
+                    basecase: true,
+                },
+            ],
         },
         {
-            type: "line",
+            type: "multiline",
             title: "Total Overdose Count Over Time",
             xTitle: "Week",
             yTitle: "Overdoses",
-            data: totalOD,
+            data: [
+                {
+                    value: totalOD,
+                    name: "Simulated total overdoses",
+                },
+                {
+                    value: basecaseTotalOD,
+                    name: "MA base case total overdoses",
+                    basecase: true,
+                },
+            ],
             perTimestep: true,
         },
         {
-            type: "line",
+            type: "multiline",
             title: "Cumulative Total Overdose Count Over Time",
             xTitle: "Week",
             yTitle: "Overdoses",
-            data: cumulativeTotalOD,
+            data: [
+                {
+                    value: cumulativeTotalOD,
+                    name: "Simulated cumulative total overdoses",
+                },
+                {
+                    value: cumulativeState(basecaseTotalOD),
+                    name: "MA base case cumulative total overdoses",
+                    basecase: true,
+                },
+            ],
         },
         {
-            type: "line",
+            type: "multiline",
             title: "MOUD Admissions Per Timestep",
             xTitle: "Week",
             yTitle: "Admissions",
-            data: moudAdmissions,
+            data: [
+                {
+                    value: moudAdmissions,
+                    name: "Simulated MOUD admissions",
+                },
+                {
+                    value: basecaseAdmissions,
+                    name: "MA base case MOUD admissions",
+                    basecase: true,
+                },
+            ],
             perTimestep: true,
         },
         {
@@ -224,11 +324,26 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
             xTitle: "Week",
             yTitle: "Deaths",
             data: [
-                { value: bgDeathData, name: "Per-Timestep Background Death" },
-                { value: fatalOD, name: "Per-Timestep Fatal Overdose Death" },
+                { value: bgDeathData, name: "Per-timestep background death" },
+                { value: fatalOD, name: "Per-timestep fatal overdose death" },
                 {
                     value: sumResults(bgDeathData, fatalOD),
-                    name: "Per-Timestep Total Death",
+                    name: "Per-timestep total death",
+                },
+                {
+                    value: basecaseBGDeath,
+                    name: "MA base case per-timestep background death",
+                    basecase: true,
+                },
+                {
+                    value: basecaseFatalOD,
+                    name: "MA base case per-timestep fatal overdose death",
+                    basecase: true,
+                },
+                {
+                    value: sumResults(basecaseBGDeath, basecaseFatalOD),
+                    name: "MA base case per-timestep total death",
+                    basecase: true,
                 },
             ],
             perTimestep: true,
@@ -241,15 +356,33 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
             data: [
                 {
                     value: cumulativeBGDeathData,
-                    name: "Cumulative Background Death",
+                    name: "Cumulative background death",
                 },
                 {
                     value: cumulativeFatalOD,
-                    name: "Cumulative Fatal Overdose Death",
+                    name: "Cumulative fatal overdose death",
                 },
                 {
                     value: sumResults(cumulativeBGDeathData, cumulativeFatalOD),
-                    name: "Cumulative Total Death",
+                    name: "Cumulative total death",
+                },
+                {
+                    value: cumulativeState(basecaseBGDeath),
+                    name: "MA base case cumulative background death",
+                    basecase: true,
+                },
+                {
+                    value: cumulativeState(basecaseFatalOD),
+                    name: "MA base case cumulative fatal overdose death",
+                    basecase: true,
+                },
+                {
+                    value: sumResults(
+                        cumulativeState(basecaseBGDeath),
+                        cumulativeState(basecaseFatalOD),
+                    ),
+                    name: "MA base case cumulative total death",
+                    basecase: true,
                 },
             ],
             perTimestep: true,

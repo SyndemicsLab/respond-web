@@ -43,6 +43,7 @@ interface LinePlotProps {
 export interface MultiLineData {
     value: Point[];
     name: string;
+    basecase?: boolean;
 }
 
 interface MultiLinePlotProps {
@@ -498,8 +499,16 @@ export function MultiLinePlot(props: MultiLinePlotProps) {
             .range([SYNDEMICS_PINK, SYNDEMICS_BLUE, SYNDEMICS_CYAN]);
 
         // put all plotted data into a single, flat array
-        const points: (number | string)[][] = plottedData.flatMap((d) =>
-            d.value.map((pt) => [x(pt[0]), y(pt[1]), d.name, pt[0], pt[1]]),
+        const points: (number | string | boolean)[][] = plottedData.flatMap(
+            (d) =>
+                d.value.map((pt) => [
+                    x(pt[0]),
+                    y(pt[1]),
+                    d.name,
+                    pt[0],
+                    pt[1],
+                    d.basecase ? d.basecase : false,
+                ]),
         );
 
         // check the highest data point count across all data, use that to
@@ -535,7 +544,12 @@ export function MultiLinePlot(props: MultiLinePlotProps) {
             .data(groups.values())
             .join("path")
             .style("mix-blend-mode", "multiply")
-            .attr("stroke", (_, i: number): string => colors(i))
+            .attr("stroke", (d, i: number): string =>
+                d[0][d[0].length - 1] ? colors(i - data.length / 2) : colors(i),
+            )
+            .attr("stroke-dasharray", (d): string =>
+                d[0][d[0].length - 1] ? "8 4" : "",
+            )
             .attr("d", (group) => {
                 const pts = group.map(
                     ([x, y]) => [x as number, y as number] as Point,

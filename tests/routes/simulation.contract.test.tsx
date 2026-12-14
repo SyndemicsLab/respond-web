@@ -20,6 +20,7 @@ import {
 } from "@components/simulation/types";
 import { RunStatus } from "@simulation/inputs";
 import { renderWithRouter } from "../utils";
+import { InputProvider } from "@components/input-contexts";
 
 describe("Simulation route contract", () => {
     it("maps loader defaults into explicit initialInputs and presets", () => {
@@ -244,21 +245,23 @@ describe("Simulation route contract", () => {
 
     it("renders successful run results", () => {
         const { router } = renderWithRouter(
-            <RunStatus
-                result={{
-                    ok: true,
-                    status: 200,
-                    result: JSON.stringify({
-                        background_death: [[0], [0], [0]],
-                        total_overdose: [[0], [0], [0]],
-                        fatal_overdose: [[0], [0], [0]],
-                        state: [[0], [0], [0]],
-                        intervention_admission: [[0], [0], [0]],
-                        undiscounted_total_cost: [0, 0, 0],
-                        discounted_total_cost: [0, 0, 0],
-                    }),
-                }}
-            />,
+            <InputProvider initialState={inputs}>
+                <RunStatus
+                    result={{
+                        ok: true,
+                        status: 200,
+                        result: JSON.stringify({
+                            background_death: [[0], [0], [0]],
+                            total_overdose: [[0], [0], [0]],
+                            fatal_overdose: [[0], [0], [0]],
+                            state: [[0], [0], [0]],
+                            intervention_admission: [[0], [0], [0]],
+                            undiscounted_total_cost: [0, 0, 0],
+                            discounted_total_cost: [0, 0, 0],
+                        }),
+                    }}
+                />
+            </InputProvider>,
             {
                 route: "/simulation",
             },
