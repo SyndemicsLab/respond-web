@@ -171,9 +171,8 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
         population: Array.from({ length: inputs.duration + 1 }, () => []),
         moudAdmissions: Array.from({ length: inputs.duration + 1 }, () => []),
         totalOD: Array.from({ length: inputs.duration + 1 }, () => []),
-        // costs omitted until added to data
-        // undiscountedCost: Array.from({length: inputs.duration + 1}, () => []),
-        // discountedCost: Array.from({length: inputs.duration + 1}, () => []),
+        undiscountedCost: Array.from({length: inputs.duration + 1}, () => []),
+        discountedCost: Array.from({length: inputs.duration + 1}, () => []),
         fatalOD: Array.from({ length: inputs.duration + 1 }, () => []),
         bgDeath: Array.from({ length: inputs.duration + 1 }, () => []),
     };
@@ -184,6 +183,12 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
         );
         basecaseResults["totalOD"][datapoint.timestep].push(
             datapoint.total_overdose,
+        );
+        basecaseResults["undiscountedCost"][datapoint.timestep].push(
+            datapoint.undiscounted_healthcare_system,
+        );
+        basecaseResults["discountedCost"][datapoint.timestep].push(
+            datapoint.discounted_healthcare_system,
         );
         basecaseResults["fatalOD"][datapoint.timestep].push(
             datapoint.fatal_overdose,
@@ -197,6 +202,8 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
     const basecaseAdmissions =
         basecaseResults["moudAdmissions"].map(accumulateTimesteps);
     const basecaseTotalOD = basecaseResults["totalOD"].map(accumulateTimesteps);
+    const basecaseUndiscountedCost = basecaseResults["undiscountedCost"].map(accumulateTimesteps);
+    const basecaseDiscountedCost = basecaseResults["discountedCost"].map(accumulateTimesteps);
     const basecaseFatalOD = basecaseResults["fatalOD"].map(accumulateTimesteps);
     const basecaseBGDeath = basecaseResults["bgDeath"].map(accumulateTimesteps);
 
@@ -304,6 +311,8 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
             data: [
                 { value: undiscountedCost, name: "Undiscounted cost" },
                 { value: discountedCost, name: "Discounted cost" },
+                { value: basecaseUndiscountedCost, name: "MA base case undiscounted cost", basecase: true },
+                { value: basecaseDiscountedCost, name: "MA base case discounted cost", basecase: true },
             ],
             perTimestep: true,
         },
@@ -315,6 +324,8 @@ export function RunStatus({ result }: { result?: SimulationRunResponse }) {
             data: [
                 { value: cumulativeUDCost, name: "Undiscounted cost" },
                 { value: cumulativeDCost, name: "Discounted cost" },
+                { value: cumulativeState(basecaseUndiscountedCost), name: "MA base case undiscounted cost", basecase: true },
+                { value: cumulativeState(basecaseDiscountedCost), name: "MA base case discounted cost", basecase: true },
             ],
             perTimestep: true,
         },
