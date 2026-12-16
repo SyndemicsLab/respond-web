@@ -105,11 +105,11 @@ function Tab({
                     className="delete-button"
                     onClick={(event) => {
                         if (window.confirm(`Delete ${intervention.name}?`)) {
-                        dispatch({
-                            type: "intervention delete",
-                            id: intervention.id,
-});
-}
+                            dispatch({
+                                type: "intervention delete",
+                                id: intervention.id,
+                            });
+                        }
                         // avoid also selecting the tab underneath while
                         // closing (selection overrides deletion)
                         event.stopPropagation();
