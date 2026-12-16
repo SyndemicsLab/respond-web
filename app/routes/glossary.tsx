@@ -39,7 +39,7 @@ const general: GeneralItem[] = [
         title: "Simulation modeling",
         body: (
             <p>
-                a research method that creates a virtual environment that mimics
+                A research method that creates a virtual environment that mimics
                 the physical world to test and compare real world strategies and
                 understand potential outcomes
             </p>
@@ -70,16 +70,16 @@ const general: GeneralItem[] = [
     {
         title: "Initial population",
         body: [
-            <p>
+            <p key={0}>
                 The group of individuals who exist at the beginning of the
                 simulation run.
             </p>,
-            <p>
+            <p key={1}>
                 For example, if you started the model in the year 2020, the
                 initial cohort would be a snapshot of the population with prior
                 or current opioid use in 2020.
             </p>,
-            <p>
+            <p key={2}>
                 The initial cohort is stratified by age, sex, opioid use type,
                 and treatment setting. Population size is determined from data
                 from the Massachusetts Public Health Data Warehouse, as well as
@@ -94,18 +94,18 @@ const general: GeneralItem[] = [
     {
         title: "Entering cohort",
         body: [
-            <p>
+            <p key={0}>
                 When simulating an 'open cohort,' the entering cohort
                 characterizes the population newly arriving to the model during
                 each time step, which in our model is each week.
             </p>,
-            <p>
+            <p key={1}>
                 This quantity reflects individuals who join the population of
                 people using opioids, such as those beginning opioid use for the
                 first time or those who move into the area. The arriving
                 population is stratified by age and sex.
             </p>,
-            <p>
+            <p key={2}>
                 This is sometimes called the 'migrating cohort,' to account for
                 the fact that this value can be negative and represent that
                 people are leaving the population.
@@ -167,8 +167,8 @@ const general: GeneralItem[] = [
     {
         title: "MOUD",
         body: [
-            <p>Medication for Opioid Use Disorder</p>,
-            <p>
+            <p key={0}>Medication for Opioid Use Disorder</p>,
+            <p key={1}>
                 This represents medications such as naltrexone, buprenorphine,
                 and methadone, that are used to treat opioid use disorder.
             </p>,
@@ -177,8 +177,8 @@ const general: GeneralItem[] = [
     {
         title: "Loss to follow-up",
         body: [
-            <p>Disengagement from care</p>,
-            <p>
+            <p key={0}>Disengagement from care</p>,
+            <p key={1}>
                 In our model, when an individual is lost to follow-up, they move
                 into the 'Post-Treatment' setting for an average of 4 weeks,
                 with higher risk of relapse and overdose, before moving into the
@@ -210,11 +210,11 @@ const general: GeneralItem[] = [
     {
         title: "Admissions",
         body: [
-            <p>
+            <p key={0}>
                 In our model, we count admissions as any starts into any
                 treatment setting aside from No Treatment.
             </p>,
-            <p>
+            <p key={1}>
                 For example, individuals moving from No Treatment to
                 Buprenorphine would be considered Bupreonirphine Admissions. It
                 is not limited to inpatient treatments such as Residential or
@@ -258,13 +258,13 @@ const oud: GeneralItem[] = [
     {
         title: "Non-Injection Opioid Use",
         body: [
-            <p>
+            <p key={0}>
                 For our model, we define non-injection use as any non-injection
                 opioid use, such as smoking, sniffing, or swallowing tablets, in
                 the previous 7 days, with no injection use during that time
                 period.
             </p>,
-            <p>
+            <p key={1}>
                 The majority of opioid users start with a non-injection route.
             </p>,
         ],
@@ -288,7 +288,7 @@ const treatment: TreatmentItem[] = [
     {
         title: "No Treatment",
         mainBody: (
-            <p>
+            <p key={0}>
                 This treatment setting encompasses individuals who are not
                 actively engaged with any kind of treatment.
             </p>
@@ -297,14 +297,14 @@ const treatment: TreatmentItem[] = [
     {
         title: "Buprenorphine (Bup)",
         mainBody: (
-            <p>
+            <p key={0}>
                 This treatment setting is for individuals who are engaged with
                 buprenorphine, a medication for opioid use disorder, in the
                 community.
             </p>
         ),
         howItWorks: (
-            <p>
+            <p key={0}>
                 Buprenorphine is a 'partial opioid agonist,' and 'diminish[es]
                 the effects of physical dependency to opioids, such as
                 withdrawal symptoms and cravings' (
@@ -315,7 +315,7 @@ const treatment: TreatmentItem[] = [
             </p>
         ),
         treatment: (
-            <p>
+            <p key={0}>
                 'To begin treatment, an OUD patient must abstain from using
                 opioids for at least 12 to 24 hours and be in the early stages
                 of opioid withdrawal. [...] The length of time a patient
@@ -328,20 +328,20 @@ const treatment: TreatmentItem[] = [
             </p>
         ),
         administration: (
-            <p>
+            <p key={0}>
                 sublingual tablets, buccal films, transdermal films, and
                 injections, alone or in combination with naloxone. How often are
                 doctors' visits? How much take home can you get?
             </p>
         ),
         brands: (
-            <p>
+            <p key={0}>
                 Belbuca, Brixadi, Buprenex, Buprenorphine, Butrans, Sublocade,
                 Suboxone, Subutex, Zubsolv
             </p>
         ),
         names: (
-            <p>
+            <p key={0}>
                 big whites, buse, oranges, small whites, sobos, stops, strips,
                 sub, subs
             </p>
@@ -350,14 +350,14 @@ const treatment: TreatmentItem[] = [
     {
         title: "Methadone (MMT)",
         mainBody: (
-            <p>
+            <p key={0}>
                 This treatment setting is for individuals who are engaged with
                 Methadone, a medication for opioid use disorder, in the
                 community.
             </p>
         ),
         howItWorks: (
-            <p>
+            <p key={0}>
                 Methadone is a 'long-acting full opioid agonist,' and \'reduces
                 opioid craving and withdrawal and blunts or blocks the effects
                 of opioids (
@@ -368,13 +368,13 @@ const treatment: TreatmentItem[] = [
             </p>
         ),
         treatment: (
-            <p>
+            <p key={0}>
                 Methadone is taken daily and can only be prescribed through a
                 certified opioid treatment program.
             </p>
         ),
         administration: (
-            <p>
+            <p key={0}>
                 Tablet, dispersible tablet (tablet that can be dissolved in
                 liquid), solution (liquid), and a concentrated solution to take
                 by mouth. After a period of consistent treatment, certified
@@ -386,9 +386,9 @@ const treatment: TreatmentItem[] = [
                 ).
             </p>
         ),
-        brands: <p>Methadose, Dolophine</p>,
+        brands: <p key={0}>Methadose, Dolophine</p>,
         names: (
-            <p>
+            <p key={0}>
                 amidone, dollies, dolls, fizzies, mud, red rock, tootsie roll (
                 <Link to="https://www.addictioncenter.com/drugs/drug-street-names/">
                     Addiction Center
@@ -400,14 +400,14 @@ const treatment: TreatmentItem[] = [
     {
         title: "Naltrexone (Ntx)",
         mainBody: (
-            <p>
+            <p key={0}>
                 This treatment setting is for individuals who are engaged with
                 Naltrexone, a medication for opioid use disorder, in the
                 community.
             </p>
         ),
         howItWorks: (
-            <p>
+            <p key={0}>
                 Naltrexone is an opioid antagonist and 'blocks the euphoric and
                 sedative effects of opioids such as heroin, morphine, and
                 codeine. Naltrexone binds and blocks opioid receptors and
@@ -419,25 +419,25 @@ const treatment: TreatmentItem[] = [
             </p>
         ),
         treatment: (
-            <p>
+            <p key={0}>
                 'Patients should wait at least 7 days after their last use of
                 short-acting opioids and 10 to 14 days for long-acting opioids,
                 before starting Naltrexone.'
             </p>
         ),
         administration: (
-            <p>
+            <p key={0}>
                 pill form for alcohol use disorder, or as an extended-release
                 intramuscular injectable for alcohol or opioid use disorder
                 (monthly injections)
             </p>
         ),
-        brands: <p>Contrave, Embeda, Vivitrol</p>,
+        brands: <p key={0}>Contrave, Embeda, Vivitrol</p>,
     },
     {
         title: "Detoxification",
         mainBody: (
-            <p>
+            <p key={0}>
                 This treatment setting is for individuals who are in medcally
                 supervised withdrawal management from opioids. Detoxification,
                 or "Detox," programs can occur in inpatient, residential, day,
@@ -445,7 +445,7 @@ const treatment: TreatmentItem[] = [
             </p>
         ),
         howItWorks: (
-            <p>
+            <p key={0}>
                 Individuals move to inpatient programs and stop using opioids.
                 Withdrawal symptoms are managed by medical providers. We assume
                 that due to medical supervision, there are no overdoses in
@@ -453,7 +453,7 @@ const treatment: TreatmentItem[] = [
             </p>
         ),
         treatment: (
-            <p>
+            <p key={0}>
                 Individuals stay in Detox centers for 3-10 days on average, and
                 it has been shown that without linkage to medications for opioid
                 use disorder, Detox is not effective in permanently stopping an
@@ -464,7 +464,7 @@ const treatment: TreatmentItem[] = [
     {
         title: "Residential",
         mainBody: (
-            <p>
+            <p key={0}>
                 This treatment setting is for individuals who are in long-term
                 inpatient residential facilities, receiving treatment for opioid
                 use disorder. Residential programs may be combined with
@@ -472,7 +472,7 @@ const treatment: TreatmentItem[] = [
             </p>
         ),
         howItWorks: (
-            <p>
+            <p key={0}>
                 Individuals move to residential treatment centers, typically
                 staying for 3 to 12 months. Residential treatment centers may
                 offer the potential for opioid detoxification, coping skills
@@ -484,13 +484,13 @@ const treatment: TreatmentItem[] = [
     {
         title: "Detention",
         mainBody: (
-            <p>
+            <p key={0}>
                 This treatment setting is for individuals in detention settings,
                 typically jails.
             </p>
         ),
         howItWorks: (
-            <p>
+            <p key={0}>
                 Individuals move to detention settings and typically do not
                 receive medication for opioid use disorder. We know that while
                 there are more barriers to using opioids in jails, it still
@@ -502,7 +502,7 @@ const treatment: TreatmentItem[] = [
     {
         title: "Post-Treatment",
         mainBody: (
-            <p>
+            <p key={0}>
                 This treatment setting is for individuals who have recently left
                 a treatment setting other than{" "}
                 <Link to="#no-treatment" mask="/glossary" replace>
@@ -516,7 +516,7 @@ const treatment: TreatmentItem[] = [
             </p>
         ),
         howItWorks: (
-            <p>
+            <p key={0}>
                 The population that is using drugs in the four-week period
                 immediately <u>post-treatment</u> experiences an elevated
                 overdose risk, reflecting the period of increased mortality when
@@ -598,7 +598,7 @@ export default function Glossary() {
                         <hr />
                         <ul>
                             {oud.map((item) => (
-                                <li>
+                                <li key={item.title}>
                                     <Link
                                         to={`#${generateGlossaryID(item.title)}`}
                                         mask="/glossary"
@@ -628,8 +628,8 @@ export default function Glossary() {
                             <>
                                 <h4>Sources</h4>
                                 <ol>
-                                    {item.sources?.map((element) => {
-                                        return <li>{element}</li>;
+                                    {item.sources?.map((element, i) => {
+                                        return <li key={i}>{element}</li>;
                                     })}
                                 </ol>
                             </>
@@ -640,12 +640,12 @@ export default function Glossary() {
                 {treatment.map((item) => (
                     <GlossaryItem key={item.title} title={item.title}>
                         {item.mainBody?.constructor === Array
-                            ? item.mainBody.map((element) => element)
+                            ? item.mainBody.map((element: ReactNode) => element)
                             : item.mainBody}
                         {treatmentAttributes.map((attr) => {
                             if (attr in item) {
                                 return (
-                                    <div className={attr}>
+                                    <div key={attr} className={attr}>
                                         <h4>{treatmentSectionMap[attr]}</h4>
                                         {item[attr]?.constructor === Array
                                             ? item[attr]?.map(
@@ -663,9 +663,7 @@ export default function Glossary() {
                 <h2 id="oud">Opioid Use Settings</h2>
                 {oud.map((item) => (
                     <GlossaryItem key={item.title} title={item.title}>
-                        {item.body?.constructor === Array
-                            ? item.body.map((element) => element)
-                            : item.body}
+                        {item.body}
                     </GlossaryItem>
                 ))}
             </div>

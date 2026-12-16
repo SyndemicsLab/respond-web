@@ -500,6 +500,11 @@ button:focus-within {
             outline: 2px solid var(--secondary-color);
         }
     }
+
+    .delete-button:hover {
+        background-color: var(--tertiary-color);
+        filter: brightness(180%);
+    }
 }
 
 .interventionTab {
