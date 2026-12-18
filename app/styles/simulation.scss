@@ -154,7 +154,6 @@
 }
 
 .line-plot-title-row h2 {
-    font-size: 2rem;
     scroll-margin-top: 2.8rem;
 }
 
@@ -733,6 +732,15 @@ input[type="text"].intervention-name-input-error {
     color: var(--secondary-color);
 }
 
+// only change the button that closes dialog
+.dialog-root > button {
+    display: flex;
+    height: 2.5rem;
+    aspect-ratio: 2 / 1;
+    align-items: center;
+    justify-content: center;
+}
+
 #results {
     display: flex;
     flex-direction: column;
@@ -751,10 +759,16 @@ input[type="text"].intervention-name-input-error {
     margin: auto;
 
     h2 {
-        font-size: 1rem;
+        font-size: 2rem;
         font-weight: 600;
         color: var(--tertiary-color);
         text-align: center;
+    }
+
+    @media (max-width: 1500px) {
+        h2 {
+            font-size: 1.5rem;
+        }
     }
 
     @media (max-width: 700px) {
@@ -762,7 +776,7 @@ input[type="text"].intervention-name-input-error {
         margin: auto;
 
         h2 {
-            font-size: 0.7rem;
+            font-size: 1rem;
         }
     }
 
@@ -836,7 +850,7 @@ input[type="text"].intervention-name-input-error {
 }
 
 .run-status[role="alert"] {
-    font-size: 2rem;
+    font-size: 1.5rem;
     font-weight: 500;
     color: var(--secondary-color);
     margin: auto;
