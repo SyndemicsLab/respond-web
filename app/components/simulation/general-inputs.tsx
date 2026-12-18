@@ -35,7 +35,6 @@ export default function GeneralInputs() {
             inputDescription:
                 "This tells the simulation how long to run. We use weekly time-steps, so a value of ‘52’ here makes the model run for 1 year. (104 = 2 years; 364 = 7 years)",
             min: DURATION_MIN,
-            // limiting duration to 7 years in Alpha
             max: DURATION_MAX,
             step: DURATION_STEP,
             defaultValue: inputs.duration,
