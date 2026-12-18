@@ -3,6 +3,7 @@ import type { ScaleLinear } from "d3-scale";
 import { useRef, useEffect } from "react";
 import { SYNDEMICS_PINK, SYNDEMICS_CYAN, SYNDEMICS_BLUE } from "~/globals";
 import { Button } from "@components/ui/button";
+import type { Point, Region, PlotMargins, LinePlotProps, MultiLineData, MultiLinePlotProps, AxisArguments } from "./types";
 
 // internal constants
 const TOOLTIP_TEXT = "Use your cursor for detailed information";
@@ -10,66 +11,6 @@ const si = d3.format("~s");
 const formatBillions = (v: number | { valueOf(): number }) =>
     si(v).replace("G", "B");
 const tooltipFormat = d3.format(",.0f");
-
-// internal type definitions
-export type Point = [number, number];
-
-interface Region {
-    position: number;
-    width: number;
-    point: Point;
-}
-
-export interface PlotMargins {
-    top: number;
-    right: number;
-    bottom: number;
-    left: number;
-}
-
-interface LinePlotProps {
-    data: Point[];
-    perTimestep?: boolean;
-    title: string;
-    id?: string;
-    csvFileName?: string;
-    xTitle?: string;
-    yTitle?: string;
-    width?: number;
-    height?: number;
-    margin?: PlotMargins;
-}
-
-export interface MultiLineData {
-    value: Point[];
-    name: string;
-    basecase?: boolean;
-}
-
-interface MultiLinePlotProps {
-    data: MultiLineData[];
-    perTimestep?: boolean;
-    title: string;
-    id?: string;
-    csvFileName?: string;
-    xTitle?: string;
-    yTitle?: string;
-    width?: number;
-    height?: number;
-    margin?: PlotMargins;
-}
-
-interface AxisArguments {
-    svg: d3.Selection<SVGSVGElement, unknown, null, undefined>;
-    x: ScaleLinear<number, number>;
-    y: ScaleLinear<number, number>;
-    width: number;
-    height: number;
-    xTitle: string | undefined;
-    yTitle: string | undefined;
-    maxPoints: number;
-    margin: PlotMargins;
-}
 
 function plottedPoints(data: Point[], perTimestep?: boolean): Point[] {
     return perTimestep ? data.filter(([week]) => week >= 1) : data;

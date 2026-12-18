@@ -19,7 +19,7 @@ import {
     DialogDescription,
     // DialogFooter,
 } from "@components/ui/dialog";
-import type { Point, MultiLineData } from "@simulation/viz/line-plot";
+import type { Point, MultiLineData } from "@simulation/viz/types";
 import Interventions from "@simulation/interventions";
 import { Link } from "react-router";
 import { LoadIndicator } from "@components/ui/mock/timed-loader";
