@@ -1,7 +1,7 @@
+import type { Point } from "@simulation/viz/types";
 import {
     multiLineDataToCsv,
     pointsToCsv,
-    type Point,
 } from "@simulation/viz/line-plot";
 
 describe("pointsToCsv", () => {

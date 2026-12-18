@@ -1,4 +1,5 @@
 import type { Inputs, Intervention } from "~/features/simulation/model";
+import type { Point, MultiLineData } from "@simulation/viz/types";
 
 export interface SimulationLoaderData {
     initialInputs: Inputs;
@@ -121,3 +122,44 @@ export type SimulationStorage = Pick<
     Storage,
     "getItem" | "setItem" | "removeItem"
 >;
+
+export type LinePlotBase = {
+    title: string;
+    xTitle: string;
+    yTitle: string;
+    perTimestep?: boolean;
+};
+
+export type SingleLinePlotProps = LinePlotBase & { type: "line"; data: Point[] };
+
+export type MultiLinePlotProps = LinePlotBase & {
+    type: "multiline";
+    data: MultiLineData[];
+};
+
+export type LinePlotProps = SingleLinePlotProps | MultiLinePlotProps;
+
+export type Separator = "-" | "_";
+
+export type BaseCaseDataPoint = {
+    timestep: number;
+    intervention: string;
+    behavior: string;
+    state: number;
+    admissions: number;
+    total_overdose: number;
+    fatal_overdose: number;
+    background_death: number;
+    undiscounted_healthcare_system: number;
+    discounted_healthcare_system: number;
+};
+
+export type BaseCaseResults = {
+    population: number[][];
+    moudAdmissions: number[][];
+    totalOD: number[][];
+    undiscountedCost: number[][];
+    discountedCost: number[][];
+    fatalOD: number[][];
+    bgDeath: number[][];
+};

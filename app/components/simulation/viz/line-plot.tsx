@@ -1,9 +1,10 @@
+import type { Point, Region, PlotMargins, LinePlotProps, MultiLineData, MultiLinePlotProps, AxisArguments } from "./types";
+
 import * as d3 from "d3";
-import type { ScaleLinear } from "d3-scale";
 import { useRef, useEffect } from "react";
 import { SYNDEMICS_PINK, SYNDEMICS_CYAN, SYNDEMICS_BLUE } from "~/globals";
 import { Button } from "@components/ui/button";
-import type { Point, Region, PlotMargins, LinePlotProps, MultiLineData, MultiLinePlotProps, AxisArguments } from "./types";
+import { csvValue } from "./utils";
 
 // internal constants
 const TOOLTIP_TEXT = "Use your cursor for detailed information";
@@ -14,12 +15,6 @@ const tooltipFormat = d3.format(",.0f");
 
 function plottedPoints(data: Point[], perTimestep?: boolean): Point[] {
     return perTimestep ? data.filter(([week]) => week >= 1) : data;
-}
-
-// Per RFC 4180 we use CRLF format: https://www.rfc-editor.org/info/rfc4180/#section-2
-function csvValue(value: string | number): string {
-    const text = String(value);
-    return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 
 export function pointsToCsv(
