@@ -47,11 +47,8 @@ export default function Input({
     const [resultsReset, setResultsReset] = useState(false);
     function resetResults(open: boolean) {
         const wait = () => new Promise((resolve) => setTimeout(resolve, 100));
-        if (!open) {
-            setResultsReset(true);
-        } else {
-            wait().then(() => setResultsReset(false));
-        }
+        setResultsReset(true);
+        wait().then(() => setResultsReset(false));
         setResultsOpen(open);
     }
 
