@@ -153,7 +153,8 @@
     background-color: transparent;
 }
 
-.line-plot h2 {
+.line-plot-title-row h2 {
+    font-size: 2rem;
     scroll-margin-top: 2.8rem;
 }
 
@@ -835,7 +836,10 @@ input[type="text"].intervention-name-input-error {
 }
 
 .run-status[role="alert"] {
+    font-size: 2rem;
+    font-weight: 500;
     color: var(--secondary-color);
+    margin: auto;
 }
 
 #show-advanced {
