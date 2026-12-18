@@ -321,7 +321,7 @@ export default function LinePlot(props: LinePlotProps) {
             .on("mouseover", (_event, d) => {
                 tooltip
                     .select("text")
-                    .text(`(${d.point[0]}, ${tooltipFormat(d.point[1])})`);
+                    .text(`${d.point[0]}; ${tooltipFormat(d.point[1])}`);
                 currentPoint
                     .attr("cx", x(d.point[0]))
                     .attr("cy", y(d.point[1]))
@@ -519,7 +519,7 @@ export function MultiLinePlot(props: MultiLinePlotProps) {
             currentPoint.attr("transform", `translate(${x}, ${y})`);
             tooltip
                 .select("text")
-                .text(`${name}: ${v0}, ${tooltipFormat(v1 as number)}`);
+                .text(`${name}: ${v0}; ${tooltipFormat(v1 as number)}`);
         }
 
         function pointerentered() {
