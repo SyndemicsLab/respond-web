@@ -1,3 +1,5 @@
+import type { ScaleLinear } from "d3-scale";
+
 export type Point = [number, number];
 
 export interface PlotMargins {
