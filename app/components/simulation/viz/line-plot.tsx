@@ -1,4 +1,12 @@
-import type { Point, Region, PlotMargins, LinePlotProps, MultiLineData, MultiLinePlotProps, AxisArguments } from "./types";
+import type {
+    Point,
+    Region,
+    PlotMargins,
+    LinePlotProps,
+    MultiLineData,
+    MultiLinePlotProps,
+    AxisArguments,
+} from "./types";
 
 import * as d3 from "d3";
 import { useRef, useEffect } from "react";

@@ -130,7 +130,10 @@ export type LinePlotBase = {
     perTimestep?: boolean;
 };
 
-export type SingleLinePlotProps = LinePlotBase & { type: "line"; data: Point[] };
+export type SingleLinePlotProps = LinePlotBase & {
+    type: "line";
+    data: Point[];
+};
 
 export type MultiLinePlotProps = LinePlotBase & {
     type: "multiline";

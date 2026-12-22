@@ -1,6 +1,14 @@
 // type imports
 import type { Point } from "@simulation/viz/types";
-import type { SingleLinePlotProps, MultiLinePlotProps, LinePlotProps, Separator, BaseCaseDataPoint, BaseCaseResults, SimulationRunResponse } from "./types";
+import type {
+    SingleLinePlotProps,
+    MultiLinePlotProps,
+    LinePlotProps,
+    Separator,
+    BaseCaseDataPoint,
+    BaseCaseResults,
+    SimulationRunResponse,
+} from "./types";
 
 // function imports
 import { Link } from "react-router";
@@ -69,7 +77,11 @@ function ResultsTOC({ results }: { results: LinePlotProps[] }) {
     );
 }
 
-export default function Results({ result }: { result?: SimulationRunResponse }) {
+export default function Results({
+    result,
+}: {
+    result?: SimulationRunResponse;
+}) {
     if (!result || !result.ok) {
         return (
             <p className="run-status" role="alert">
