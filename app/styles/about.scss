@@ -46,6 +46,7 @@
 .about-svg-grid {
     display: grid;
     margin: auto;
+    width: fit-content;
     max-width: 1200px;
     gap: 20px;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -90,7 +91,6 @@
     font-size: 0.75rem;
     font-family: sans-serif;
     width: 100%;
-    max-width: 300px;
     border-radius: var(--border-radius);
     box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3);
     aspect-ratio: 1;
