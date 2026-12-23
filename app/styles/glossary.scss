@@ -38,7 +38,7 @@
             width: fit-content;
         }
 
-        .top {
+        .sim {
             @include buttons.info-button();
             color: white;
             transition-duration: var(--transition-duration);
@@ -63,7 +63,7 @@
                 }
             }
 
-            .top {
+            .sim {
                 position: fixed;
                 left: 0;
                 bottom: 0;
