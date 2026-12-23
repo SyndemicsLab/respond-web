@@ -44,7 +44,7 @@ export default function Input({
     // starts running
     const [resultsReset, setResultsReset] = useState(false);
     function resetResults(open: boolean) {
-        const wait = () => new Promise((resolve) => setTimeout(resolve, 100));
+        const wait = () => new Promise((resolve) => setTimeout(resolve, 500));
         setResultsReset(true);
         wait().then(() => setResultsReset(false));
         setResultsOpen(open);

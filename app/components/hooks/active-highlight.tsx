@@ -1,5 +1,5 @@
 ////////////////////////////////////////////////////////////////////////////////
-// File: hooks.tsx                                                            //
+// File: active-highlight.tsx                                                 //
 // Project: respond-web                                                       //
 // Created: 2026-12-22                                                        //
 // Author: Dimitri Baptiste                                                   //
