@@ -25,7 +25,7 @@ const sectionHeadings: { [string]: string } = {
 export default function Glossary() {
     const tocRef = useRef<HTMLElement | null>(null);
     const activeID = ActiveHighlight({ selector: ".glossary-item" });
-    ActiveItemView({ containerRef: tocRef, activeID: activeID });
+    ActiveItemView({ containerRef: tocRef, activeID: activeID, padding: 30 });
 
     return (
         <main id="glossary">
