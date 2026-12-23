@@ -1,19 +1,20 @@
 // types
 import type { ReactNode } from "react";
 
-// components
-import { Fragment } from "react";
+// components and hooks
+import { Fragment, useRef } from "react";
 import { Link } from "react-router";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
 import GlossaryItem from "@components/glossary/glossary-item";
+import { ActiveHighlight } from "@components/hooks/active-highlight";
+import { ActiveItemView } from "@components/hooks/active-item-view";
 
 // assets
 import "~/styles/glossary.scss";
 import { glossaryData } from "@components/glossary/data";
 
 import { generateGlossaryID } from "@components/glossary/utils";
-import { ActiveHighlight } from "@components/hooks/active-highlight";
 
 const sectionHeadings: { [string]: string } = {
     general: "General Terminology",
@@ -22,12 +23,14 @@ const sectionHeadings: { [string]: string } = {
 };
 
 export default function Glossary() {
+    const tocRef = useRef<HTMLElement | null>(null);
     const activeID = ActiveHighlight({ selector: ".glossary-item" });
+    ActiveItemView({ containerRef: tocRef, activeID: activeID });
 
     return (
         <main id="glossary">
             <nav className="nav-wrapper">
-                <div className="glossary-toc">
+                <div ref={tocRef} className="glossary-toc" aria-label="Glossary contents">
                     <ul>
                         {Object.keys(glossaryData).map((key) => {
                             const sectionActive = glossaryData[key]
@@ -38,7 +41,7 @@ export default function Glossary() {
                                     <li className="heading">
                                         <Link
                                             className={`${sectionActive ? "active" : ""}`}
-                                            to={`#${key}`}
+                                            to={{ hash: key }}
                                             mask="/glossary"
                                             replace
                                         >
@@ -49,11 +52,14 @@ export default function Glossary() {
                                     <ul>
                                         {glossaryData[key].map(
                                             (item, index) => {
+                                                const active = activeID === item.id;
                                                 return (
                                                     <li key={index}>
                                                         <Link
-                                                            className={`${activeID === item.id ? "active" : ""}`}
-                                                            to={`#${item.id}`}
+                                                            className={`${active ? "active" : "toc-link"}`}
+                                                            data-toc-id={item.id}
+                                                            to={{ hash: item.id }}
+                                                            aria-current={active ? "location" : undefined}
                                                             mask="/glossary"
                                                             replace
                                                         >

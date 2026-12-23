@@ -1,5 +1,5 @@
 @use "components/buttons" as buttons;
-@use "effects/bounce";
+@use "effects/shake";
 
 #glossary {
     position: relative;
@@ -39,10 +39,13 @@
         }
 
         .sim {
-            @include buttons.info-button();
+            @include buttons.info-button(
+                $color: var(--secondary-color),
+                $hover-color: var(--primary-color),
+            );
             color: white;
             transition-duration: var(--transition-duration);
-            animation: bounce 500ms;
+            animation: move-left 1000ms;
             animation-direction: alternate;
             animation-iteration-count: infinite;
             outline: none;
