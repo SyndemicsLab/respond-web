@@ -33,6 +33,11 @@
         flex: 0 0 250px;
         gap: 2rem;
 
+        // so the "back to top" link isn't wider than the button itself
+        a {
+            width: fit-content;
+        }
+
         .top {
             @include buttons.info-button();
             color: white;
@@ -41,6 +46,34 @@
             animation-direction: alternate;
             animation-iteration-count: infinite;
             outline: none;
+            margin: unset;
+        }
+
+        @media (max-width: 700px) {
+            position: static;
+            width: 100%;
+            min-height: fit-content;
+            gap: 0;
+
+            ul {
+                width: 100%;
+
+                & > ul {
+                    width: fit-content;
+                }
+            }
+
+            .top {
+                position: fixed;
+                left: 0;
+                bottom: 0;
+                width: 100%;
+                border-radius: unset;
+                animation: unset;
+                justify-content: center;
+                padding: 1rem 0;
+                z-index: 1000;
+            }
         }
     }
 
@@ -102,13 +135,8 @@
         }
 
         @media (max-width: 700px) {
-            position: static;
-            width: 100%;
-            min-height: fit-content;
-
-            ul {
-                width: 100%;
-            }
+            max-height: unset;
+            overscroll-behavior: auto;
         }
     }
 
