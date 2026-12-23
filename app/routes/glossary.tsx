@@ -32,7 +32,7 @@ export default function Glossary() {
                         {Object.keys(glossaryData).map((key) => {
                             const sectionActive = glossaryData[key].map((item) => item.id).includes(activeID);
                             return (
-                                <>
+                                <Fragment key={key}>
                                     <li className="heading">
                                         <Link
                                             className={`${sectionActive ? "active" : ""}`}
@@ -62,7 +62,7 @@ export default function Glossary() {
                                             },
                                         )}
                                     </ul>
-                                </>
+                                </Fragment>
                             );
                         })}
                     </ul>
@@ -76,14 +76,14 @@ export default function Glossary() {
             <div className="glossary-content-wrapper">
                 {Object.keys(glossaryData).map((key) => {
                     return (
-                        <>
+                        <Fragment key={key}>
                             <h2 id={key}>{sectionHeadings[key]}</h2>
                             {glossaryData[key].map((item, index) => (
                                 <Fragment key={index}>
                                     {GlossaryItem(item)}
                                 </Fragment>
                             ))}
-                        </>
+                        </Fragment>
                     );
                 })}
             </div>
