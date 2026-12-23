@@ -26,35 +26,37 @@
 
     .nav-wrapper {
         display: flex;
+        position: sticky;
+        align-self: flex-start;
+        top: 1rem;
         flex-direction: column;
         flex: 0 0 250px;
+        gap: 2rem;
 
         .top {
-            @include buttons.circular-button($size: 2rem);
+            @include buttons.info-button();
             color: white;
-            position: fixed;
-            bottom: 1rem;
             transition-duration: var(--transition-duration);
-            z-index: 10000000;
             animation: bounce 500ms;
             animation-direction: alternate;
             animation-iteration-count: infinite;
-            border: solid 2px white;
-            padding: unset;
+            outline: none;
         }
     }
 
     .glossary-toc {
-        position: sticky;
         top: 1rem;
-        align-self: flex-start;
+        align-self: stretch;
         font-weight: 500;
         padding: 1rem;
-        max-height: calc(100vh - 120px - 5em);
+        max-height: calc(100dvh - 120px - 5em);
         background-color: rgba(from var(--accent-gray) r g b / 70%);
         border-radius: var(--border-radius);
-        overflow-y: scroll;
+        overflow-y: auto;
         box-sizing: border-box;
+        overscroll-behavior: contain;
+        scrollbar-gutter: stable;
+        scroll-behavior: auto;
 
         a {
             color: var(--tertiary-color);
@@ -62,6 +64,10 @@
             &.active {
                 font-weight: 600;
                 color: var(--secondary-color);
+
+                &:hover {
+                    color: var(--primary-color);
+                }
             }
 
             &:hover {
@@ -74,6 +80,10 @@
 
             & .active {
                 color: var(--primary-color);
+
+                &:hover {
+                    color: var(--secondary-color);
+                }
             }
         }
 

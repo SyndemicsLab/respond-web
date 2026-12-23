@@ -26,11 +26,13 @@ export default function Glossary() {
 
     return (
         <main id="glossary">
-            <div className="nav-wrapper">
+            <nav className="nav-wrapper">
                 <div className="glossary-toc">
                     <ul>
                         {Object.keys(glossaryData).map((key) => {
-                            const sectionActive = glossaryData[key].map((item) => item.id).includes(activeID);
+                            const sectionActive = glossaryData[key]
+                                .map((item) => item.id)
+                                .includes(activeID);
                             return (
                                 <Fragment key={key}>
                                     <li className="heading">
@@ -70,9 +72,10 @@ export default function Glossary() {
                 <Link to="#header" mask="/glossary" replace>
                     <button type="button" className="top">
                         <FontAwesomeIcon icon={faArrowUp} />
+                        Back to Top
                     </button>
                 </Link>
-            </div>
+            </nav>
             <div className="glossary-content-wrapper">
                 {Object.keys(glossaryData).map((key) => {
                     return (
