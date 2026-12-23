@@ -1,11 +1,20 @@
-// type imports
-import type { GeneralItem, TreatmentItem } from "./types";
+// types
+import type {
+    GeneralItem,
+    TreatmentItem,
+    GlossaryItem,
+    GlossaryData,
+} from "./types";
 
 // components
+import { Fragment } from "react";
 import { Link } from "react-router";
 
+// functions
+import { generateGlossaryID } from "./utils";
+
 // needed for iterating over treatment sections
-export const treatmentSectionMap: { [name: string]: string } = {};
+const treatmentSectionMap: { [name: string]: string } = {};
 treatmentSectionMap["howItWorks"] = "How It Works";
 treatmentSectionMap["treatment"] = "Treatment";
 treatmentSectionMap["administration"] = "Administration Pathways";
@@ -13,7 +22,11 @@ treatmentSectionMap["brands"] = "Brand Names";
 treatmentSectionMap["names"] = "Lay/Street Names";
 treatmentSectionMap["moreInformation"] = "More Information";
 
-export const general: GeneralItem[] = [
+const treatmentAttributes: string[] = Array.from(
+    Object.keys(treatmentSectionMap),
+);
+
+const general: GeneralItem[] = [
     {
         title: "Simulation modeling",
         body: (
@@ -203,7 +216,7 @@ export const general: GeneralItem[] = [
     },
 ];
 
-export const oud: GeneralItem[] = [
+const oud: GeneralItem[] = [
     {
         title: "Active Opioid Use",
         body: (
@@ -250,7 +263,7 @@ export const oud: GeneralItem[] = [
     },
 ];
 
-export const treatment: TreatmentItem[] = [
+const treatment: TreatmentItem[] = [
     {
         title: "No Treatment",
         mainBody: (
@@ -494,3 +507,43 @@ export const treatment: TreatmentItem[] = [
         ),
     },
 ];
+
+function makeTreatmentBody(item: TreatmentItem): ReactNode {
+    const itemSections: ReactNode[] = [item.mainBody];
+    for (const attr of treatmentAttributes) {
+        if (attr in item) {
+            itemSections.push(
+                <Fragment key={attr}>
+                    <h4>{treatmentSectionMap[attr]}</h4>
+                    {item[attr]}
+                </Fragment>,
+            );
+        }
+    }
+    return <>{itemSections}</>;
+}
+
+function makeGlossaryItem(
+    item: GeneralItem | TreatmentItem,
+    treatment: boolean = false,
+): GlossaryItem {
+    const id: string = generateGlossaryID(item.title);
+    const body: ReactNode = treatment ? makeTreatmentBody(item) : item.body;
+    return {
+        title: item.title,
+        id: id,
+        body: body,
+    };
+}
+
+function makeGlossaryData(): GlossaryData {
+    return {
+        general: general.map((item) => makeGlossaryItem(item)),
+        oud: oud.map((item) => makeGlossaryItem(item)),
+        treatment: treatment.map((item) => makeGlossaryItem(item, true)),
+    };
+}
+
+const glossaryData: GlossaryData = makeGlossaryData();
+
+export { glossaryData };

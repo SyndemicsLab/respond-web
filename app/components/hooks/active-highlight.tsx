@@ -4,7 +4,7 @@
 // Created: 2026-12-22                                                        //
 // Author: Dimitri Baptiste                                                   //
 // -----                                                                      //
-// Last Modified: 2026-12-22                                                  //
+// Last Modified: 2026-12-23                                                  //
 // Modified By: Dimitri Baptiste                                              //
 // -----                                                                      //
 // Copyright (c) 2026 Syndemics Lab at Boston Medical Center                  //
@@ -48,7 +48,7 @@ export function ActiveHighlight({
 
             // iterate over elements matching the selector in top-to-bottom order
             for (const el of items) {
-                if (!firstVisible.has(el)) continue;
+                if (!visible?.has(el)) continue;
                 // if `firstVisible` is null or undefined, set it to `el`
                 firstVisible ??= el;
                 const { top, bottom, height } = el.getBoundingClientRect();
@@ -58,14 +58,14 @@ export function ActiveHighlight({
                     bottom <= bounds.bottom + tolerance
                 ) {
                     const id = el.id;
-                    setActiveId((prev) => (prev === id ? prev : id || prev));
+                    setActiveID((prev) => (prev === id ? prev : id || prev));
                     return;
                 }
             }
             // reach this if no elements are fully on the screen
             const fallback = firstVisible?.id;
             if (fallback)
-                setActiveId((prev) => (prev === fallback ? prev : fallback));
+                setActiveID((prev) => (prev === fallback ? prev : fallback));
         };
 
         const schedule = () => {
@@ -83,7 +83,7 @@ export function ActiveHighlight({
             { root, rootMargin: "0px", threshold: [0, 1] },
         );
 
-        for (const el of items) oberserver.observe(el);
+        for (const el of items) observer.observe(el);
         window.addEventListener("resize", schedule);
 
         return () => {
