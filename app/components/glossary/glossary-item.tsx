@@ -9,21 +9,15 @@
 // -----                                                                      //
 // Copyright (c) 2026 Syndemics Lab at Boston Medical Center                  //
 ////////////////////////////////////////////////////////////////////////////////
+// type imports
+import type { ReactNode } from "react";
+import type { GlossaryItem } from "./types";
 
-// function imports
-import { generateGlossaryID } from "./utils";
-
-export default function GlossaryItem({
-    title,
-    children,
-}: {
-    title: string;
-    children: ReactNode;
-}) {
+export default function GlossaryItem(item: GlossaryItem) {
     return (
-        <div className="glossary-item" id={generateGlossaryID(title)}>
-            <h3>{title}</h3>
-            <div className="glossary-body">{children}</div>
+        <div className="glossary-item" id={item.id}>
+            <h3>{item.title}</h3>
+            <div className="glossary-body">{item.body}</div>
         </div>
     );
 }

@@ -1,13 +1,13 @@
 // types
 import type { ReactNode } from "react";
 
-export interface GeneralItem {
+interface GeneralItem {
     title: string;
     body: ReactNode | ReactNode[];
     sources?: (string | ReactNode)[];
 }
 
-export interface TreatmentItem {
+interface TreatmentItem {
     [index: string]: string | ReactNode | ReactNode[];
     title: string;
     mainBody: ReactNode | ReactNode[];
@@ -19,3 +19,17 @@ export interface TreatmentItem {
     moreInformation?: ReactNode | ReactNode[];
     sources?: (string | ReactNode)[];
 }
+
+interface GlossaryItem {
+    title: string;
+    id: string;
+    body: ReactNode;
+}
+
+interface GlossaryData {
+    general: GlossaryItem[];
+    treatment: GlossaryItem[];
+    oud: GlossaryItem[];
+}
+
+export { GeneralItem, TreatmentItem, GlossaryItem, GlossaryData };

@@ -59,6 +59,11 @@
         a {
             color: var(--tertiary-color);
 
+            &.active {
+                font-weight: 600;
+                color: var(--secondary-color);
+            }
+
             &:hover {
                 color: var(--secondary-color);
             }
@@ -66,6 +71,10 @@
 
         .heading {
             font-weight: 600;
+
+            & .active {
+                color: var(--primary-color);
+            }
         }
 
         hr {
