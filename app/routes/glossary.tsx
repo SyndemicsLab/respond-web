@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { Fragment } from "react";
 import { Link } from "react-router";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowUp } from "@fortawesome/free-solid-svg-icons";
+import { faArrowLeft } from "@fortawesome/free-solid-svg-icons";
 import GlossaryItem from "@components/glossary/glossary-item";
 
 // assets
@@ -69,10 +69,10 @@ export default function Glossary() {
                         })}
                     </ul>
                 </div>
-                <Link to="#header" mask="/glossary" replace>
-                    <button type="button" className="top">
-                        <FontAwesomeIcon icon={faArrowUp} />
-                        Back to Top
+                <Link to="/simulation">
+                    <button type="button" className="sim">
+                        <FontAwesomeIcon icon={faArrowLeft} />
+                        Back to Simulation
                     </button>
                 </Link>
             </nav>
