@@ -94,6 +94,9 @@ export default function Results({
         );
     }
 
+    // hook used for determining which element is the first visible on the screen
+    const activeID = ActiveHighlight({ selector: ".line-plot h2" });
+
     const accumulateTimesteps = (timestep: number[], index: number): Point => {
         return [index, timestep.reduce((acc: number, x: number) => acc + x, 0)];
     };
@@ -378,8 +381,6 @@ export default function Results({
             perTimestep: true,
         },
     ];
-
-    const activeID = ActiveHighlight({ selector: ".line-plot h2" });
 
     return (
         <>
