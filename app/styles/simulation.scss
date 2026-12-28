@@ -129,6 +129,10 @@
         text-decoration: none;
         text-align: nowrap;
         line-height: 1.2;
+
+        &.active {
+            color: var(--secondary-color);
+        }
     }
 
     .simulation-toc-list a:hover {

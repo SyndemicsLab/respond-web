@@ -12,11 +12,13 @@ import type {
 
 // function imports
 import { Link } from "react-router";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useInputs } from "@components/input-contexts";
 import LinePlot, { MultiLinePlot } from "@simulation/viz/line-plot";
 import { parseSimulationModelOutcome } from "./types";
 import basecase from "~/data/basecase.json";
+import { ActiveHighlight } from "@components/hooks/active-highlight";
+import { ActiveItemView } from "@components/hooks/active-item-view";
 
 // functions for data downloads ================================================
 function transformPlotTitle(title: string, separator: Separator = "-") {
@@ -28,7 +30,7 @@ function csvName(title: string) {
 }
 
 // components within the results dialog ========================================
-function ResultsTOC({ results }: { results: LinePlotProps[] }) {
+function ResultsTOC({ results, activeID }: { results: LinePlotProps[], activeID: string, }) {
     const [isExpanded, setIsExpanded] = useState(true);
 
     // reduce results to the only relevant information for the table of contents
@@ -55,6 +57,7 @@ function ResultsTOC({ results }: { results: LinePlotProps[] }) {
                         {simulationSections.map((section) => (
                             <li key={section.id}>
                                 <Link
+                                    className={`${activeID === section.id ? "active" : ""}`}
                                     to={`#${section.id}`}
                                     mask="/simulation"
                                     replace
@@ -376,9 +379,11 @@ export default function Results({
         },
     ];
 
+    const activeID = ActiveHighlight({ selector: ".line-plot h2" });
+
     return (
         <>
-            <ResultsTOC results={linePlots} />
+            <ResultsTOC results={linePlots} activeID={activeID} />
             <div className="results-main flex flex-col">
                 {linePlots.map((plot: LinePlotProps, index: number) => {
                     const plotProps = {
