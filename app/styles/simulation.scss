@@ -860,10 +860,6 @@ input[type="text"].intervention-name-input-error {
     margin: auto;
 }
 
-#show-advanced {
-    display: none;
-}
-
 #disclaimers {
     padding: calc(3 * var(--spacing));
     background-color: rgb(from var(--secondary-color) r g b / 20%);
