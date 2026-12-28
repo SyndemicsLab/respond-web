@@ -93,12 +93,12 @@
         overscroll-behavior: contain;
         scrollbar-gutter: stable;
         scroll-behavior: auto;
+        transition: all var(--transition-duration) ease-in-out;
 
         a {
             color: var(--tertiary-color);
 
             &.active {
-                font-weight: 600;
                 color: var(--secondary-color);
 
                 &:hover {
