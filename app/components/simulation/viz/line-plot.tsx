@@ -69,6 +69,7 @@ function downloadCsv(csv: string, fileName: string) {
 function createLegend(
     svg: d3.Selection<SVGSVGElement, unknown, null, undefined>,
     colors: d3.ScaleOrdinal<string, string>,
+    names: string[],
     options: LegendOptions,
 ) {
     const {
@@ -117,10 +118,10 @@ function createLegend(
         .data(colorDomain)
         .join("text")
         .attr("x", xPosition + colorWidth + xMargin)
-        .attr("y", (d) => (legendY(d) ?? 0) + 2 * yMargin)
+        .attr("y", (d) => (legendY(d) ?? 0) + 2 * yMargin + 1)
         .attr("font-size", "0.5rem")
-        .attr("alignment-baseline", "before-edge")
-        .text((d) => d);
+        .attr("alignment-baseline", "central")
+        .text((d) => names[d]);
 
     const boxPosition = xPosition - xMargin;
 
@@ -599,7 +600,7 @@ export function MultiLinePlot(props: MultiLinePlotProps) {
                 return line(pts);
             });
 
-        createLegend(svg, colors, {
+        createLegend(svg, colors, Array.from(groups.keys()), {
             containerWidth: width,
         });
 
