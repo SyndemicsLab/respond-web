@@ -6,6 +6,7 @@ import type {
     MultiLineData,
     MultiLinePlotProps,
     AxisArguments,
+    LegendOptions,
 } from "./types";
 
 import * as d3 from "d3";
@@ -63,6 +64,103 @@ function downloadCsv(csv: string, fileName: string) {
     link.download = fileName;
     link.click();
     URL.revokeObjectURL(url);
+}
+
+function createLegend(
+    svg: d3.Selection<SVGSVGElement, unknown, null, undefined>,
+    colors: d3.ScaleOrdinal<string, string>,
+    options: LegendOptions,
+) {
+    const {
+        containerWidth,
+        legendLabel = "Legend",
+        width = 100,
+        height = 50,
+        colorWidth = 10,
+        colorHeight = 2,
+        xMargin = 5,
+        yMargin = 8,
+        alignRight = true,
+    } = options;
+
+    const xPosition = alignRight ? containerWidth - width : xMargin;
+    const colorDomain = colors.domain();
+    const legendY = d3
+        .scaleBand()
+        .domain(colorDomain)
+        .rangeRound([0, height])
+        .paddingInner(0.2);
+
+    const legend = svg
+        .append("g")
+        .attr("x", xPosition)
+        .attr("y", yMargin)
+        .attr("height", height)
+        .attr("width", width);
+
+    // line examples
+    legend
+        .selectAll("rect")
+        .data(colorDomain)
+        .join("rect")
+        .attr("x", xPosition)
+        .attr("y", (d) => (legendY(d) ?? 0) + 2 * yMargin)
+        .attr("rx", 0)
+        .attr("ry", 0)
+        .attr("width", colorWidth)
+        .attr("height", colorHeight)
+        .attr("fill", (d) => colors(d));
+
+    // names
+    legend
+        .selectAll("text")
+        .data(colorDomain)
+        .join("text")
+        .attr("x", xPosition + colorWidth + xMargin)
+        .attr("y", (d) => (legendY(d) ?? 0) + 2 * yMargin)
+        .attr("font-size", "0.5rem")
+        .attr("alignment-baseline", "before-edge")
+        .text((d) => d);
+
+    const boxPosition = xPosition - xMargin;
+
+    legend
+        .append("rect")
+        .attr("x", boxPosition)
+        .attr("y", yMargin)
+        // rounded corners of bounding rectangle
+        .attr("rx", xMargin)
+        .attr("ry", xMargin)
+        .attr("height", height + 2 * yMargin)
+        .attr("width", width)
+        .attr("stroke", "var(--primary-color)")
+        .attr("stroke-width", 2)
+        .attr("fill", "none");
+
+    // Legend Label
+    const filter = svg
+        .append("filter")
+        .attr("id", "legend-filter")
+        // x of -0.1 and width of 1.2 are complementary - they center the
+        // legend label
+        .attr("x", -0.1)
+        .attr("y", 0)
+        .attr("width", 1.2)
+        .attr("height", 1);
+    filter.append("feFlood").attr("flood-color", "white");
+    filter.append("feComposite").attr("in", "SourceGraphic");
+
+    legend
+        .append("text")
+        .attr("x", boxPosition + width / 2)
+        .attr("y", yMargin + (height + 2 * yMargin))
+        .attr("font-size", "0.5rem")
+        .attr("text-anchor", "middle")
+        .attr("alignment-baseline", "middle")
+        .attr("font-weight", "600")
+        .attr("fill", "var(--tertiary-color)")
+        .attr("filter", "url(#legend-filter)")
+        .text(legendLabel);
 }
 
 function PlotTitle({
@@ -500,6 +598,10 @@ export function MultiLinePlot(props: MultiLinePlotProps) {
                 );
                 return line(pts);
             });
+
+        createLegend(svg, colors, {
+            containerWidth: width,
+        });
 
         const currentPoint = svg.append("g").attr("visibility", "hidden");
 
