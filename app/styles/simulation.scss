@@ -162,8 +162,10 @@
 }
 
 .line-plot-title-row .plot-download-button {
-    aspect-ratio: auto;
+    height: fit-content;
+    gap: 0.5rem;
     margin: 0.5rem 0;
+    padding: 0.5rem 0.75rem;
 }
 
 .line-plot-title-row {

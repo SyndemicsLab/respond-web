@@ -1,3 +1,4 @@
+// types
 import type {
     Point,
     Region,
@@ -12,8 +13,8 @@ import type {
 import * as d3 from "d3";
 import { useRef, useEffect } from "react";
 import { SYNDEMICS_PINK, SYNDEMICS_CYAN, SYNDEMICS_BLUE } from "~/globals";
-import { Button } from "@components/ui/button";
 import { csvValue } from "./utils";
+import { PlotTitle } from "./download";
 
 // internal constants
 const TOOLTIP_TEXT = "Use your cursor for detailed information";
@@ -165,38 +166,6 @@ function createLegend(
         .attr("fill", "var(--tertiary-color)")
         .attr("filter", "url(#legend-filter)")
         .text(legendLabel);
-}
-
-function PlotTitle({
-    title,
-    id,
-    onDownload,
-}: {
-    title: string;
-    id?: string;
-    onDownload?: () => void;
-}) {
-    if (!title) {
-        return null;
-    }
-
-    return (
-        <div className="line-plot-title-row">
-            <h2 id={id}>{title}</h2>
-            {onDownload ? (
-                <Button
-                    className="plot-download-button"
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    aria-label="Download CSV"
-                    onClick={onDownload}
-                >
-                    Download
-                </Button>
-            ) : null}
-        </div>
-    );
 }
 
 function pointRange(
