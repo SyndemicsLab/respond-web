@@ -69,7 +69,7 @@ function downloadCsv(csv: string, fileName: string) {
 function createLegend(
     svg: d3.Selection<SVGSVGElement, unknown, null, undefined>,
     colors: d3.ScaleOrdinal<string, string>,
-    names: string[],
+    data: (string | boolean | undefined)[],
     options: LegendOptions,
 ) {
     const {
@@ -77,7 +77,7 @@ function createLegend(
         legendLabel = "Legend",
         width = 100,
         height = 50,
-        colorWidth = 10,
+        colorWidth = 15,
         colorHeight = 2,
         xMargin = 5,
         yMargin = 8,
@@ -88,7 +88,7 @@ function createLegend(
     const colorDomain = colors.domain();
     const legendY = d3
         .scaleBand()
-        .domain(colorDomain)
+        .domain(data.map((d => d[0])))
         .rangeRound([0, height])
         .paddingInner(0.2);
 
@@ -100,28 +100,31 @@ function createLegend(
         .attr("width", width);
 
     // line examples
+    const line = d3.line<Point>();
     legend
-        .selectAll("rect")
-        .data(colorDomain)
-        .join("rect")
-        .attr("x", xPosition)
-        .attr("y", (d) => (legendY(d) ?? 0) + 2 * yMargin)
-        .attr("rx", 0)
-        .attr("ry", 0)
-        .attr("width", colorWidth)
-        .attr("height", colorHeight)
-        .attr("fill", (d) => colors(d));
+        .selectAll("path")
+        .data(data)
+        .join("path")
+        .attr("stroke", (d, index) =>
+            d[1] ? colors(index - data.length / 2): colors(index))
+        .attr("stroke-width", colorHeight)
+        .attr("stroke-dasharray", (d) => d[1] ? "2 1": "")
+        .attr("d",
+            d => line([
+                [xPosition, legendY(d[0]) + 2 * yMargin + 1],
+                [xPosition + colorWidth, legendY(d[0]) + 2 * yMargin + 1]
+            ] as Point[]));
 
     // names
     legend
         .selectAll("text")
-        .data(colorDomain)
+        .data(data)
         .join("text")
         .attr("x", xPosition + colorWidth + xMargin)
-        .attr("y", (d) => (legendY(d) ?? 0) + 2 * yMargin + 1)
+        .attr("y", (d) => (legendY(d[0]) ?? 0) + 2 * yMargin + 1)
         .attr("font-size", "0.5rem")
         .attr("alignment-baseline", "central")
-        .text((d) => names[d]);
+        .text((_, index) => data[index][0]);
 
     const boxPosition = xPosition - xMargin;
 
@@ -554,6 +557,8 @@ export function MultiLinePlot(props: MultiLinePlotProps) {
                 ]),
         );
 
+        const legendData = plottedData.map((d) => [d.name, d.basecase]);
+
         // check the highest data point count across all data, use that to
         // decide how to draw ticks on the x-axis
         const maxPoints = Math.max(...plottedData.map((p) => p.value.length));
@@ -600,7 +605,7 @@ export function MultiLinePlot(props: MultiLinePlotProps) {
                 return line(pts);
             });
 
-        createLegend(svg, colors, Array.from(groups.keys()), {
+        createLegend(svg, colors, legendData, {
             containerWidth: width,
         });
 

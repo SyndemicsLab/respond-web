@@ -1,50 +1,10 @@
 import type { ScaleLinear } from "d3-scale";
 
-export type Point = [number, number];
-
 export interface PlotMargins {
     top: number;
     right: number;
     bottom: number;
     left: number;
-}
-
-export interface Region {
-    position: number;
-    width: number;
-    point: Point;
-}
-
-export interface LinePlotProps {
-    data: Point[];
-    perTimestep?: boolean;
-    title: string;
-    id?: string;
-    csvFileName?: string;
-    xTitle?: string;
-    yTitle?: string;
-    width?: number;
-    height?: number;
-    margin?: PlotMargins;
-}
-
-export interface MultiLineData {
-    value: Point[];
-    name: string;
-    basecase?: boolean;
-}
-
-export interface MultiLinePlotProps {
-    data: MultiLineData[];
-    perTimestep?: boolean;
-    title: string;
-    id?: string;
-    csvFileName?: string;
-    xTitle?: string;
-    yTitle?: string;
-    width?: number;
-    height?: number;
-    margin?: PlotMargins;
 }
 
 export interface AxisArguments {
@@ -86,4 +46,45 @@ export interface LegendOptions {
     xMargin?: number;
     yMargin?: number;
     alignRight?: boolean;
+}
+
+// line plots
+export type Point = [number, number];
+
+export interface Region {
+    position: number;
+    width: number;
+    point: Point;
+}
+
+export interface LinePlotProps {
+    data: Point[];
+    perTimestep?: boolean;
+    title: string;
+    id?: string;
+    csvFileName?: string;
+    xTitle?: string;
+    yTitle?: string;
+    width?: number;
+    height?: number;
+    margin?: PlotMargins;
+}
+
+export interface MultiLineData {
+    value: Point[];
+    name: string;
+    basecase?: boolean;
+}
+
+export interface MultiLinePlotProps {
+    data: MultiLineData[];
+    perTimestep?: boolean;
+    title: string;
+    id?: string;
+    csvFileName?: string;
+    xTitle?: string;
+    yTitle?: string;
+    width?: number;
+    height?: number;
+    margin?: PlotMargins;
 }
