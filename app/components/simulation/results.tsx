@@ -30,7 +30,13 @@ function csvName(title: string) {
 }
 
 // components within the results dialog ========================================
-function ResultsTOC({ results, activeID }: { results: LinePlotProps[], activeID: string, }) {
+function ResultsTOC({
+    results,
+    activeID,
+}: {
+    results: LinePlotProps[];
+    activeID: string;
+}) {
     const [isExpanded, setIsExpanded] = useState(true);
 
     // reduce results to the only relevant information for the table of contents

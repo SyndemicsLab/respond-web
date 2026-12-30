@@ -1,4 +1,9 @@
-import type { Inputs, Intervention } from "~/features/simulation/model";
+import type {
+    Inputs,
+    Intervention,
+    Transition,
+    Overdose,
+} from "~/features/simulation/model";
 import type { SimulationLoaderData } from "@components/simulation/types";
 
 export function isTransitionLike(value: unknown): boolean {
@@ -120,19 +125,45 @@ export function parseJson(raw: string): unknown {
     }
 }
 
-export function cloneIntervention(intervention: Intervention): Intervention {
+// functions for creating copies of input objects
+function truncateProbabilities(toTruncate: Transition | Overdose) {
     return {
+        ...toTruncate,
+        // requires conversion to `Number` because `toPrecision()` converts
+        // numbers to strings
+        probability: Number(toTruncate.probability.toPrecision(4)),
+    };
+}
+
+export function cloneIntervention(intervention: Intervention): Intervention {
+    const pendingClone: Intervention = {
         ...intervention,
-        transitions: intervention.transitions.map((transition) => ({
-            ...transition,
-        })),
-        overdose: intervention.overdose.map((overdose) => ({ ...overdose })),
+        population: Number(intervention.population.toFixed()),
+        transitions: intervention.transitions.map(truncateProbabilities),
+        overdose: intervention.overdose.map(truncateProbabilities),
+    };
+    // adjust postPopulation for all interventions except No Treatment
+    const selfTransition: number | undefined = pendingClone.id
+        ? pendingClone.transitions.find((t) => t.id === pendingClone.id)
+              .probability
+        : undefined;
+    return {
+        ...pendingClone,
+        ...(pendingClone.id && {
+            postPopulation: Math.round(
+                (pendingClone.population * selfTransition) / 100,
+            ),
+        }),
     };
 }
 
 export function cloneInputs(inputs: Inputs): Inputs {
     return {
         ...inputs,
+        duration: Number(inputs.duration.toFixed()),
+        total_population: Number(inputs.total_population.toFixed()),
+        changing_population: Number(inputs.changing_population.toFixed()),
+        fatal_overdoses: Number(inputs.fatal_overdoses.toPrecision(4)),
         interventions: inputs.interventions.map(cloneIntervention),
     };
 }

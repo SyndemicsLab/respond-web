@@ -68,7 +68,7 @@ function downloadCsv(csv: string, fileName: string) {
 }
 
 function calculateLegendWidth(
-    data: [string , boolean | undefined],
+    data: [string, boolean | undefined],
     colorWidth: number,
     xMargin: number,
 ): number {
@@ -79,7 +79,7 @@ function calculateLegendWidth(
 function createLegend(
     svg: d3.Selection<SVGSVGElement, unknown, null, undefined>,
     colors: d3.ScaleOrdinal<string, string>,
-    data: [string , boolean | undefined],
+    data: [string, boolean | undefined],
     options: LegendOptions,
 ) {
     const {
@@ -102,7 +102,7 @@ function createLegend(
     const colorDomain = colors.domain();
     const legendY = d3
         .scaleBand()
-        .domain(data.map((d => d[0])))
+        .domain(data.map((d) => d[0]))
         .rangeRound([0, height])
         .paddingInner(0.2);
 
@@ -120,14 +120,16 @@ function createLegend(
         .data(data)
         .join("path")
         .attr("stroke", (d, index) =>
-            d[1] ? colors(index - data.length / 2): colors(index))
+            d[1] ? colors(index - data.length / 2) : colors(index),
+        )
         .attr("stroke-width", colorHeight)
-        .attr("stroke-dasharray", (d) => d[1] ? "2 1": "")
-        .attr("d",
-            d => line([
+        .attr("stroke-dasharray", (d) => (d[1] ? "2 1" : ""))
+        .attr("d", (d) =>
+            line([
                 [xPosition, legendY(d[0]) + 2 * yMargin + 3],
-                [xPosition + colorWidth, legendY(d[0]) + 2 * yMargin + 3]
-            ] as Point[]));
+                [xPosition + colorWidth, legendY(d[0]) + 2 * yMargin + 3],
+            ] as Point[]),
+        );
 
     // names
     legend

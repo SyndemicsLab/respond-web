@@ -30,7 +30,11 @@ export default function Glossary() {
     return (
         <main id="glossary">
             <nav className="nav-wrapper">
-                <div ref={tocRef} className="glossary-toc" aria-label="Glossary contents">
+                <div
+                    ref={tocRef}
+                    className="glossary-toc"
+                    aria-label="Glossary contents"
+                >
                     <ul>
                         {Object.keys(glossaryData).map((key) => {
                             const sectionActive = glossaryData[key]
@@ -52,14 +56,23 @@ export default function Glossary() {
                                     <ul>
                                         {glossaryData[key].map(
                                             (item, index) => {
-                                                const active = activeID === item.id;
+                                                const active =
+                                                    activeID === item.id;
                                                 return (
                                                     <li key={index}>
                                                         <Link
                                                             className={`${active ? "active" : "toc-link"}`}
-                                                            data-toc-id={item.id}
-                                                            to={{ hash: item.id }}
-                                                            aria-current={active ? "location" : undefined}
+                                                            data-toc-id={
+                                                                item.id
+                                                            }
+                                                            to={{
+                                                                hash: item.id,
+                                                            }}
+                                                            aria-current={
+                                                                active
+                                                                    ? "location"
+                                                                    : undefined
+                                                            }
                                                             mask="/glossary"
                                                             replace
                                                         >
