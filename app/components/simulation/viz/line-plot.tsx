@@ -67,17 +67,30 @@ function downloadCsv(csv: string, fileName: string) {
     URL.revokeObjectURL(url);
 }
 
+function calculateLegendWidth(
+    data: [string , boolean | undefined],
+    colorWidth: number,
+    xMargin: number,
+): number {
+    const longestName = Math.max(...data.map((d) => d[0].length));
+    return 2 * xMargin + colorWidth + longestName * 3.75;
+}
+
 function createLegend(
     svg: d3.Selection<SVGSVGElement, unknown, null, undefined>,
     colors: d3.ScaleOrdinal<string, string>,
-    data: (string | boolean | undefined)[],
+    data: [string , boolean | undefined],
     options: LegendOptions,
 ) {
     const {
         containerWidth,
         legendLabel = "Legend",
-        width = 100,
-        height = 50,
+        width = calculateLegendWidth(
+            data,
+            options.colorWidth ? options.colorWidth : 15,
+            options.xMargin ? options.xMargin : 5,
+        ),
+        height = data.length * 8,
         colorWidth = 15,
         colorHeight = 2,
         xMargin = 5,
@@ -112,8 +125,8 @@ function createLegend(
         .attr("stroke-dasharray", (d) => d[1] ? "2 1": "")
         .attr("d",
             d => line([
-                [xPosition, legendY(d[0]) + 2 * yMargin + 1],
-                [xPosition + colorWidth, legendY(d[0]) + 2 * yMargin + 1]
+                [xPosition, legendY(d[0]) + 2 * yMargin + 3],
+                [xPosition + colorWidth, legendY(d[0]) + 2 * yMargin + 3]
             ] as Point[]));
 
     // names
@@ -122,7 +135,7 @@ function createLegend(
         .data(data)
         .join("text")
         .attr("x", xPosition + colorWidth + xMargin)
-        .attr("y", (d) => (legendY(d[0]) ?? 0) + 2 * yMargin + 1)
+        .attr("y", (d) => (legendY(d[0]) ?? 0) + 2 * yMargin + 2)
         .attr("font-size", "0.5rem")
         .attr("alignment-baseline", "central")
         .text((_, index) => data[index][0]);
