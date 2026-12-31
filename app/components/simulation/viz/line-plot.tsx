@@ -68,18 +68,18 @@ function downloadCsv(csv: string, fileName: string) {
 }
 
 function calculateLegendWidth(
-    data: [string, boolean | undefined],
+    data: readonly (readonly [string, boolean | undefined])[],
     colorWidth: number,
     xMargin: number,
 ): number {
-    const longestName = Math.max(...data.map((d) => d[0].length));
+    const longestName = Math.max(...data.map(([name]): number => name.length));
     return 2 * xMargin + colorWidth + longestName * 3.75;
 }
 
 function createLegend(
     svg: d3.Selection<SVGSVGElement, unknown, null, undefined>,
-    colors: d3.ScaleOrdinal<string, string>,
-    data: [string, boolean | undefined],
+    colors: d3.ScaleOrdinal<number, string>,
+    data: readonly (readonly [string, boolean | undefined])[],
     options: LegendOptions,
 ) {
     const {
@@ -99,8 +99,7 @@ function createLegend(
     } = options;
 
     const xPosition = alignRight ? containerWidth - width : xMargin;
-    const colorDomain = colors.domain();
-    const legendY = d3
+    const legendY: d3.ScaleBand<string> = d3
         .scaleBand()
         .domain(data.map((d) => d[0]))
         .rangeRound([0, height])
@@ -119,15 +118,18 @@ function createLegend(
         .selectAll("path")
         .data(data)
         .join("path")
-        .attr("stroke", (d, index) =>
+        .attr("stroke", (d, index: number) =>
             d[1] ? colors(index - data.length / 2) : colors(index),
         )
         .attr("stroke-width", colorHeight)
         .attr("stroke-dasharray", (d) => (d[1] ? "2 1" : ""))
-        .attr("d", (d) =>
+        .attr("d", ([name]) =>
             line([
-                [xPosition, legendY(d[0]) + 2 * yMargin + 3],
-                [xPosition + colorWidth, legendY(d[0]) + 2 * yMargin + 3],
+                [xPosition, (legendY(name) as number) + 2 * yMargin + 3],
+                [
+                    xPosition + colorWidth,
+                    (legendY(name) as number) + 2 * yMargin + 3,
+                ],
             ] as Point[]),
         );
 
@@ -541,7 +543,8 @@ export function MultiLinePlot(props: MultiLinePlotProps) {
                 ]),
         );
 
-        const legendData = plottedData.map((d) => [d.name, d.basecase]);
+        const legendData: readonly (readonly [string, boolean | undefined])[] =
+            plottedData.map((d) => [d.name, d.basecase]);
 
         // check the highest data point count across all data, use that to
         // decide how to draw ticks on the x-axis

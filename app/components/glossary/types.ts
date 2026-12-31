@@ -27,9 +27,10 @@ interface GlossaryItem {
 }
 
 interface GlossaryData {
+    [id: string]: GlossaryItem[];
     general: GlossaryItem[];
     treatment: GlossaryItem[];
     oud: GlossaryItem[];
 }
 
-export { GeneralItem, TreatmentItem, GlossaryItem, GlossaryData };
+export type { GeneralItem, TreatmentItem, GlossaryItem, GlossaryData };

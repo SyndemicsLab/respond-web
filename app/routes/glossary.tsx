@@ -1,6 +1,3 @@
-// types
-import type { ReactNode } from "react";
-
 // components and hooks
 import { Fragment, useRef } from "react";
 import { Link } from "react-router";
@@ -14,16 +11,14 @@ import { ActiveItemView } from "@components/hooks/active-item-view";
 import "~/styles/glossary.scss";
 import { glossaryData } from "@components/glossary/data";
 
-import { generateGlossaryID } from "@components/glossary/utils";
-
-const sectionHeadings: { [string]: string } = {
+const sectionHeadings: { [id: string]: string } = {
     general: "General Terminology",
     treatment: "Treatment Settings",
     oud: "Opioid Use Terminology",
 };
 
 export default function Glossary() {
-    const tocRef = useRef<HTMLElement | null>(null);
+    const tocRef = useRef<HTMLDivElement | null>(null);
     const activeID = ActiveHighlight({ selector: ".glossary-item" });
     ActiveItemView({ containerRef: tocRef, activeID: activeID, padding: 30 });
 
@@ -39,7 +34,7 @@ export default function Glossary() {
                         {Object.keys(glossaryData).map((key) => {
                             const sectionActive = glossaryData[key]
                                 .map((item) => item.id)
-                                .includes(activeID);
+                                .includes(activeID as string);
                             return (
                                 <Fragment key={key}>
                                     <li className="heading">

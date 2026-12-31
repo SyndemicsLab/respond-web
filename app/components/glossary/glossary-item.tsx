@@ -10,7 +10,6 @@
 // Copyright (c) 2026 Syndemics Lab at Boston Medical Center                  //
 ////////////////////////////////////////////////////////////////////////////////
 // type imports
-import type { ReactNode } from "react";
 import type { GlossaryItem } from "./types";
 
 export default function GlossaryItem(item: GlossaryItem) {

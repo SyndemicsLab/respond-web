@@ -12,13 +12,12 @@ import type {
 
 // function imports
 import { Link } from "react-router";
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { useInputs } from "@components/input-contexts";
 import LinePlot, { MultiLinePlot } from "@simulation/viz/line-plot";
 import { parseSimulationModelOutcome } from "./types";
 import basecase from "~/data/basecase.json";
 import { ActiveHighlight } from "@components/hooks/active-highlight";
-import { ActiveItemView } from "@components/hooks/active-item-view";
 
 // functions for data downloads ================================================
 function transformPlotTitle(title: string, separator: Separator = "-") {
@@ -390,7 +389,7 @@ export default function Results({
 
     return (
         <>
-            <ResultsTOC results={linePlots} activeID={activeID} />
+            <ResultsTOC results={linePlots} activeID={activeID as string} />
             <div className="results-main flex flex-col">
                 {linePlots.map((plot: LinePlotProps, index: number) => {
                     const plotProps = {

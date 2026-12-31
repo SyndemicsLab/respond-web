@@ -1,4 +1,5 @@
 // types
+import type { ReactNode } from "react";
 import type {
     GeneralItem,
     TreatmentItem,
@@ -528,7 +529,9 @@ function makeGlossaryItem(
     treatment: boolean = false,
 ): GlossaryItem {
     const id: string = generateGlossaryID(item.title);
-    const body: ReactNode = treatment ? makeTreatmentBody(item) : item.body;
+    const body: ReactNode = treatment
+        ? makeTreatmentBody(item as TreatmentItem)
+        : item.body;
     return {
         title: item.title,
         id: id,

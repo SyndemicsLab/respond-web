@@ -126,7 +126,9 @@ export function parseJson(raw: string): unknown {
 }
 
 // functions for creating copies of input objects
-function truncateProbabilities(toTruncate: Transition | Overdose) {
+function truncateProbabilities<Type extends { probability: number }>(
+    toTruncate: Type,
+): Type {
     return {
         ...toTruncate,
         // requires conversion to `Number` because `toPrecision()` converts
@@ -139,19 +141,24 @@ export function cloneIntervention(intervention: Intervention): Intervention {
     const pendingClone: Intervention = {
         ...intervention,
         population: Number(intervention.population.toFixed()),
-        transitions: intervention.transitions.map(truncateProbabilities),
-        overdose: intervention.overdose.map(truncateProbabilities),
+        transitions: intervention.transitions.map(
+            truncateProbabilities<Transition>,
+        ),
+        overdose: intervention.overdose.map(truncateProbabilities<Overdose>),
     };
     // adjust postPopulation for all interventions except No Treatment
     const selfTransition: number | undefined = pendingClone.id
-        ? pendingClone.transitions.find((t) => t.id === pendingClone.id)
+        ? // `!` in this expression indicates that it's guaranteed there will be
+          // a transition matching the current intervention's ID whenever
+          // pendingClone.id != 0
+          pendingClone.transitions.find((t) => t.id === pendingClone.id)!
               .probability
         : undefined;
     return {
         ...pendingClone,
         ...(pendingClone.id && {
             postPopulation: Math.round(
-                (pendingClone.population * selfTransition) / 100,
+                (pendingClone.population * (selfTransition as number)) / 100,
             ),
         }),
     };
