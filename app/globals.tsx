@@ -8,8 +8,10 @@ export const PROPORTION_MIN = 0;
 export const PROPORTION_STEP = 0.25;
 export const PROPORTION_MAX = 100;
 
-// constraints for sliders on the simulation page
-export const DURATION_MIN = 1;
+// constraints for sliders on the simulation page ==============================
+// limiting minimum duration to 26 months (half a year) so results have enough
+// data to form curves
+export const DURATION_MIN = 26;
 export const DURATION_STEP = 1;
 export const DURATION_MAX = 364; // 7 years
 

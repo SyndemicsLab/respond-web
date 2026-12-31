@@ -1,8 +1,5 @@
-import {
-    multiLineDataToCsv,
-    pointsToCsv,
-    type Point,
-} from "@simulation/viz/line-plot";
+import type { Point } from "@simulation/viz/types";
+import { multiLineDataToCsv, pointsToCsv } from "@simulation/viz/line-plot";
 
 describe("pointsToCsv", () => {
     it("exports population points with the agreed CSV contract", () => {

@@ -1,8 +1,20 @@
+// types
+import type {
+    Point,
+    Region,
+    PlotMargins,
+    LinePlotProps,
+    MultiLineData,
+    MultiLinePlotProps,
+    AxisArguments,
+    LegendOptions,
+} from "./types";
+
 import * as d3 from "d3";
-import type { ScaleLinear } from "d3-scale";
 import { useRef, useEffect } from "react";
 import { SYNDEMICS_PINK, SYNDEMICS_CYAN, SYNDEMICS_BLUE } from "~/globals";
-import { Button } from "@components/ui/button";
+import { csvValue } from "./utils";
+import { PlotTitle } from "./download";
 
 // internal constants
 const TOOLTIP_TEXT = "Use your cursor for detailed information";
@@ -11,74 +23,8 @@ const formatBillions = (v: number | { valueOf(): number }) =>
     si(v).replace("G", "B");
 const tooltipFormat = d3.format(",.0f");
 
-// internal type definitions
-export type Point = [number, number];
-
-interface Region {
-    position: number;
-    width: number;
-    point: Point;
-}
-
-export interface PlotMargins {
-    top: number;
-    right: number;
-    bottom: number;
-    left: number;
-}
-
-interface LinePlotProps {
-    data: Point[];
-    perTimestep?: boolean;
-    title: string;
-    id?: string;
-    csvFileName?: string;
-    xTitle?: string;
-    yTitle?: string;
-    width?: number;
-    height?: number;
-    margin?: PlotMargins;
-}
-
-export interface MultiLineData {
-    value: Point[];
-    name: string;
-    basecase?: boolean;
-}
-
-interface MultiLinePlotProps {
-    data: MultiLineData[];
-    perTimestep?: boolean;
-    title: string;
-    id?: string;
-    csvFileName?: string;
-    xTitle?: string;
-    yTitle?: string;
-    width?: number;
-    height?: number;
-    margin?: PlotMargins;
-}
-
-interface AxisArguments {
-    svg: d3.Selection<SVGSVGElement, unknown, null, undefined>;
-    x: ScaleLinear<number, number>;
-    y: ScaleLinear<number, number>;
-    width: number;
-    height: number;
-    xTitle: string | undefined;
-    yTitle: string | undefined;
-    maxPoints: number;
-    margin: PlotMargins;
-}
-
 function plottedPoints(data: Point[], perTimestep?: boolean): Point[] {
     return perTimestep ? data.filter(([week]) => week >= 1) : data;
-}
-
-// Per RFC 4180 we use CRLF format: https://www.rfc-editor.org/info/rfc4180/#section-2
-function csvValue(value: string | number): string {
-    const text = String(value);
-    return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 
 export function pointsToCsv(
@@ -121,36 +67,122 @@ function downloadCsv(csv: string, fileName: string) {
     URL.revokeObjectURL(url);
 }
 
-function PlotTitle({
-    title,
-    id,
-    onDownload,
-}: {
-    title: string;
-    id?: string;
-    onDownload?: () => void;
-}) {
-    if (!title) {
-        return null;
-    }
+function calculateLegendWidth(
+    data: readonly (readonly [string, boolean | undefined])[],
+    colorWidth: number,
+    xMargin: number,
+): number {
+    const longestName = Math.max(...data.map(([name]): number => name.length));
+    return 2 * xMargin + colorWidth + longestName * 3.75;
+}
 
-    return (
-        <div className="line-plot-title-row">
-            <h2 id={id}>{title}</h2>
-            {onDownload ? (
-                <Button
-                    className="plot-download-button"
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    aria-label="Download CSV"
-                    onClick={onDownload}
-                >
-                    Download
-                </Button>
-            ) : null}
-        </div>
-    );
+function createLegend(
+    svg: d3.Selection<SVGSVGElement, unknown, null, undefined>,
+    colors: d3.ScaleOrdinal<number, string>,
+    data: readonly (readonly [string, boolean | undefined])[],
+    options: LegendOptions,
+) {
+    const {
+        containerWidth,
+        legendLabel = "Legend",
+        width = calculateLegendWidth(
+            data,
+            options.colorWidth ? options.colorWidth : 15,
+            options.xMargin ? options.xMargin : 5,
+        ),
+        height = data.length * 8,
+        colorWidth = 15,
+        colorHeight = 2,
+        xMargin = 5,
+        yMargin = 8,
+        alignRight = true,
+    } = options;
+
+    const xPosition = alignRight ? containerWidth - width : xMargin;
+    const legendY: d3.ScaleBand<string> = d3
+        .scaleBand()
+        .domain(data.map((d) => d[0]))
+        .rangeRound([0, height])
+        .paddingInner(0.2);
+
+    const legend = svg
+        .append("g")
+        .attr("x", xPosition)
+        .attr("y", yMargin)
+        .attr("height", height)
+        .attr("width", width);
+
+    // line examples
+    const line = d3.line<Point>();
+    legend
+        .selectAll("path")
+        .data(data)
+        .join("path")
+        .attr("stroke", (d, index: number) =>
+            d[1] ? colors(index - data.length / 2) : colors(index),
+        )
+        .attr("stroke-width", colorHeight)
+        .attr("stroke-dasharray", (d) => (d[1] ? "2 1" : ""))
+        .attr("d", ([name]) =>
+            line([
+                [xPosition, (legendY(name) as number) + 2 * yMargin + 3],
+                [
+                    xPosition + colorWidth,
+                    (legendY(name) as number) + 2 * yMargin + 3,
+                ],
+            ] as Point[]),
+        );
+
+    // names
+    legend
+        .selectAll("text")
+        .data(data)
+        .join("text")
+        .attr("x", xPosition + colorWidth + xMargin)
+        .attr("y", (d) => (legendY(d[0]) ?? 0) + 2 * yMargin + 2)
+        .attr("font-size", "0.5rem")
+        .attr("alignment-baseline", "central")
+        .text((_, index) => data[index][0]);
+
+    const boxPosition = xPosition - xMargin;
+
+    legend
+        .append("rect")
+        .attr("x", boxPosition)
+        .attr("y", yMargin)
+        // rounded corners of bounding rectangle
+        .attr("rx", xMargin)
+        .attr("ry", xMargin)
+        .attr("height", height + 2 * yMargin)
+        .attr("width", width)
+        .attr("stroke", "var(--primary-color)")
+        .attr("stroke-width", 2)
+        .attr("fill", "none");
+
+    // Legend Label
+    const filter = svg
+        .append("filter")
+        .attr("id", "legend-filter")
+        // x of -0.1 and width of 1.2 are complementary - they center the
+        // legend label
+        .attr("x", -0.1)
+        .attr("y", 0)
+        .attr("width", 1.2)
+        .attr("height", 1);
+    filter.append("feFlood").attr("flood-color", "white");
+    filter.append("feComposite").attr("in", "SourceGraphic");
+
+    legend
+        .append("text")
+        .attr("x", boxPosition + width / 2)
+        .attr("y", yMargin + (height + 2 * yMargin))
+        .attr("font-size", "0.5rem")
+        .attr("text-anchor", "middle")
+        .attr("alignment-baseline", "middle")
+        .attr("font-weight", "600")
+        .attr("fill", "var(--tertiary-color)")
+        .attr("filter", "url(#legend-filter)")
+        .text(legendLabel);
 }
 
 function pointRange(
@@ -385,7 +417,7 @@ export default function LinePlot(props: LinePlotProps) {
             .on("mouseover", (_event, d) => {
                 tooltip
                     .select("text")
-                    .text(`(${d.point[0]}, ${tooltipFormat(d.point[1])})`);
+                    .text(`${d.point[0]}; ${tooltipFormat(d.point[1])}`);
                 currentPoint
                     .attr("cx", x(d.point[0]))
                     .attr("cy", y(d.point[1]))
@@ -511,6 +543,9 @@ export function MultiLinePlot(props: MultiLinePlotProps) {
                 ]),
         );
 
+        const legendData: readonly (readonly [string, boolean | undefined])[] =
+            plottedData.map((d) => [d.name, d.basecase]);
+
         // check the highest data point count across all data, use that to
         // decide how to draw ticks on the x-axis
         const maxPoints = Math.max(...plottedData.map((p) => p.value.length));
@@ -557,6 +592,10 @@ export function MultiLinePlot(props: MultiLinePlotProps) {
                 return line(pts);
             });
 
+        createLegend(svg, colors, legendData, {
+            containerWidth: width,
+        });
+
         const currentPoint = svg.append("g").attr("visibility", "hidden");
 
         currentPoint.append("circle").attr("fill", `#000`).attr("r", 2.5);
@@ -583,7 +622,7 @@ export function MultiLinePlot(props: MultiLinePlotProps) {
             currentPoint.attr("transform", `translate(${x}, ${y})`);
             tooltip
                 .select("text")
-                .text(`${name}: ${v0}, ${tooltipFormat(v1 as number)}`);
+                .text(`${name}: ${v0}; ${tooltipFormat(v1 as number)}`);
         }
 
         function pointerentered() {

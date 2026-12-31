@@ -1,5 +1,5 @@
 @use "components/buttons" as buttons;
-@use "effects/bounce";
+@use "effects/shake";
 
 #glossary {
     position: relative;
@@ -26,38 +26,85 @@
 
     .nav-wrapper {
         display: flex;
+        position: sticky;
+        align-self: flex-start;
+        top: 1rem;
         flex-direction: column;
         flex: 0 0 250px;
+        gap: 2rem;
 
-        .top {
-            @include buttons.circular-button($size: 2rem);
+        // so the "back to top" link isn't wider than the button itself
+        a {
+            width: fit-content;
+        }
+
+        .sim {
+            @include buttons.info-button(
+                $color: var(--secondary-color),
+                $hover-color: var(--primary-color)
+            );
             color: white;
-            position: fixed;
-            bottom: 1rem;
             transition-duration: var(--transition-duration);
-            z-index: 10000000;
-            animation: bounce 500ms;
+            animation: move-left 1000ms;
             animation-direction: alternate;
             animation-iteration-count: infinite;
-            border: solid 2px white;
-            padding: unset;
+            outline: none;
+            margin: unset;
+        }
+
+        @media (max-width: 700px) {
+            position: static;
+            width: 100%;
+            min-height: fit-content;
+            gap: 0;
+
+            ul {
+                width: 100%;
+
+                & > ul {
+                    width: fit-content;
+                }
+            }
+
+            .sim {
+                position: fixed;
+                left: 0;
+                bottom: 0;
+                width: 100%;
+                border-radius: unset;
+                animation: unset;
+                justify-content: center;
+                padding: 1rem 0;
+                z-index: 1000;
+            }
         }
     }
 
     .glossary-toc {
-        position: sticky;
         top: 1rem;
-        align-self: flex-start;
+        align-self: stretch;
         font-weight: 500;
         padding: 1rem;
-        max-height: calc(100vh - 120px - 5em);
+        max-height: calc(100dvh - 120px - 5em);
         background-color: rgba(from var(--accent-gray) r g b / 70%);
         border-radius: var(--border-radius);
-        overflow-y: scroll;
+        overflow-y: auto;
         box-sizing: border-box;
+        overscroll-behavior: contain;
+        scrollbar-gutter: stable;
+        scroll-behavior: auto;
+        transition: all var(--transition-duration) ease-in-out;
 
         a {
             color: var(--tertiary-color);
+
+            &.active {
+                color: var(--secondary-color);
+
+                &:hover {
+                    color: var(--primary-color);
+                }
+            }
 
             &:hover {
                 color: var(--secondary-color);
@@ -66,6 +113,14 @@
 
         .heading {
             font-weight: 600;
+
+            & .active {
+                color: var(--primary-color);
+
+                &:hover {
+                    color: var(--secondary-color);
+                }
+            }
         }
 
         hr {
@@ -83,13 +138,8 @@
         }
 
         @media (max-width: 700px) {
-            position: static;
-            width: 100%;
-            min-height: fit-content;
-
-            ul {
-                width: 100%;
-            }
+            max-height: unset;
+            overscroll-behavior: auto;
         }
     }
 

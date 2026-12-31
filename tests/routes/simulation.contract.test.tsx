@@ -18,7 +18,7 @@ import {
     parseSimulationModelOutcome,
     type SimulationModelOutcome,
 } from "@components/simulation/types";
-import { RunStatus } from "@simulation/inputs";
+import Results from "@simulation/results";
 import { renderWithRouter } from "../utils";
 import { InputProvider } from "@components/input-contexts";
 
@@ -234,7 +234,7 @@ describe("Simulation route contract", () => {
     });
 
     it("renders empty run body", () => {
-        render(<RunStatus result={{ ok: true, status: 200 }} />);
+        render(<Results result={{ ok: true, status: 200 }} />);
 
         expect(
             screen.getByText(
@@ -246,7 +246,7 @@ describe("Simulation route contract", () => {
     it("renders successful run results", () => {
         const { router } = renderWithRouter(
             <InputProvider initialState={inputs}>
-                <RunStatus
+                <Results
                     result={{
                         ok: true,
                         status: 200,
@@ -272,7 +272,7 @@ describe("Simulation route contract", () => {
 
     it("renders an error for malformed run results", () => {
         render(
-            <RunStatus
+            <Results
                 result={{ ok: true, status: 200, result: "{invalid-json" }}
             />,
         );
@@ -319,7 +319,7 @@ describe("Simulation route contract", () => {
 
     it("renders error run status", () => {
         render(
-            <RunStatus result={{ ok: false, status: 500, error: "Failed" }} />,
+            <Results result={{ ok: false, status: 500, error: "Failed" }} />,
         );
 
         expect(

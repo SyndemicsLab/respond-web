@@ -46,11 +46,44 @@
 .about-svg-grid {
     display: grid;
     margin: auto;
+    width: fit-content;
     max-width: 1200px;
     gap: 20px;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     justify-items: center;
     align-items: center;
+
+    & .info-card:nth-child(1) {
+        background-color: white;
+        color: unset;
+    }
+
+    & .info-card:nth-child(2) {
+        background-color: var(--tertiary-color);
+        color: white;
+    }
+
+    & .info-card:nth-child(3) {
+        background-color: white;
+        color: unset;
+    }
+
+    & .info-card:nth-child(4) {
+        background-color: var(--tertiary-color);
+        color: white;
+    }
+
+    @media (min-width: 551px) and (max-width: 1100px) {
+        & .info-card:nth-child(3) {
+            background-color: var(--tertiary-color);
+            color: white;
+        }
+
+        & .info-card:nth-child(4) {
+            background-color: white;
+            color: unset;
+        }
+    }
 }
 
 .info-card {
@@ -58,7 +91,6 @@
     font-size: 0.75rem;
     font-family: sans-serif;
     width: 100%;
-    max-width: 300px;
     border-radius: var(--border-radius);
     box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3);
     aspect-ratio: 1;
@@ -71,11 +103,6 @@
 
     .icon {
         font-size: 3rem;
-    }
-
-    &.blue-card {
-        background-color: var(--tertiary-color);
-        color: white;
     }
 
     .info-card-overlay {

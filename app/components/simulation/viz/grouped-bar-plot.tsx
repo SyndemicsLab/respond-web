@@ -1,34 +1,6 @@
 import * as d3 from "d3";
 import { useRef, useEffect } from "react";
-import { type PlotMargins } from "@components/simulation/viz/line-plot";
-
-type BarDatum = Record<string, string | number>;
-
-interface BarPlotProps {
-    data: BarDatum[];
-    primaryKey: string;
-    groupKey: string;
-    valueKey: string;
-    legendLabel: string;
-    title?: string;
-    xTitle?: string;
-    yTitle?: string;
-    width?: number;
-    height?: number;
-    margin?: PlotMargins;
-}
-
-interface LegendOptions {
-    containerWidth: number;
-    legendLabel?: string;
-    width?: number;
-    height?: number;
-    colorWidth?: number;
-    colorHeight?: number;
-    xMargin?: number;
-    yMargin?: number;
-    alignRight?: boolean;
-}
+import type { BarDatum, BarPlotProps, LegendOptions } from "./types";
 
 function createLegend(
     svg: d3.Selection<SVGSVGElement, unknown, null, undefined>,

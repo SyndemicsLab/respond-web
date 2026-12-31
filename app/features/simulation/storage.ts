@@ -195,6 +195,10 @@ export function makeLoaderData(inputs: Inputs): SimulationLoaderData {
     return {
         initialInputs: {
             ...inputs,
+            duration: Number(inputs.duration.toFixed()),
+            total_population: Number(inputs.total_population.toFixed()),
+            changing_population: Number(inputs.changing_population.toFixed()),
+            fatal_overdoses: Number(inputs.fatal_overdoses.toPrecision(4)),
             interventions: inputs.interventions.map(cloneIntervention),
         },
         presets: inputs.interventions.map(cloneIntervention),

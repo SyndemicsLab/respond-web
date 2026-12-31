@@ -20,5 +20,6 @@ export default defineConfig(({ mode }) => ({
         globals: true,
         environment: "jsdom",
         include: ["tests/**/*.test.ts", "tests/**/*.test.tsx"],
+        setupFiles: ["tests/mocks/mock-intersection-observer.ts"],
     },
 }));
